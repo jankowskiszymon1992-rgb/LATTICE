@@ -8,7 +8,7 @@ LATTICE: Scalable High-Fidelity 3D Generation via ?
 
 ## News
 
-- Sep 16: Release Hunyuan3D 3.0, [System Card](assets/s.pdf).
+- Sep 16: Release Hunyuan3D 3.0, [System Card](assets/Hunyuan3D_3_0_System_Card.pdf).
 - April 23: Release Hunyuan3D 2.5, [Technical Report](assets/Hunyuan3D_2_5_Technical_Report.pdf).
 
 
