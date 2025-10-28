@@ -168,6 +168,16 @@ const Clients = () => {
     }
   };
 
+  const handleCardScan = (cardData) => {
+    // Ustaw dane z wizytówki w formularzu
+    setFormData(prev => ({
+      ...prev,
+      ...cardData
+    }));
+    
+    setDialogOpen(true); // Otwórz formularz z wypełnionymi danymi
+  };
+
   if (loading) {
     return <div className="text-center py-12">Ładowanie...</div>;
   }
