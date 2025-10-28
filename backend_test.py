@@ -5027,9 +5027,11 @@ if __name__ == "__main__":
             main_chat_history()
         elif sys.argv[1] == "market-intelligence":
             main_market_intelligence()
+        elif sys.argv[1] == "package-tracking":
+            main_package_tracking()
         else:
-            print("Available test modes: reminders, salaries, ai-dates, chat-history, market-intelligence")
-            print("Usage: python backend_test.py [reminders|salaries|ai-dates|chat-history|market-intelligence]")
+            print("Available test modes: reminders, salaries, ai-dates, chat-history, market-intelligence, package-tracking")
+            print("Usage: python backend_test.py [reminders|salaries|ai-dates|chat-history|market-intelligence|package-tracking]")
     else:
         # Default: run comprehensive Market Intelligence tests as requested
         print("🔍 MARKET INTELLIGENCE COMPREHENSIVE TESTING")
