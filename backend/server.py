@@ -3515,7 +3515,7 @@ async def trigger_scraping(supplier: Optional[str] = None):
             monitored_products = await db.monitored_products.find({}, {"_id": 0}).to_list(1000)
             if not monitored_products:
                 # Fallback do hardcoded jeśli baza pusta
-                logger.warning(f"Brak produktów w bazie - używam fallback listy")
+                logger.warning("Brak produktów w bazie - używam fallback listy")
                 monitored_products = MONITORED_PRODUCTS if 'MONITORED_PRODUCTS' in globals() else []
             
             if not monitored_products:
