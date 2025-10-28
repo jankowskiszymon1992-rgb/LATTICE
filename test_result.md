@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Użytkownik zgłasza: 1) W zakładce Poczta każdorazowo trzeba ładować wiadomości, chce auto-ładowanie i auto-odświeżanie co 60s, 2) Uporządkować menu (klienci, pracownicy itd.) logicznie zamiast alfabetycznie, 3) Przetłumaczyć całą aplikację na język polski (swobodne tłumaczenia)"
+user_problem_statement: "Użytkownik chce otrzymywać powiadomienia o zakupach z Allegro - statusy przesyłek, informacje o paczkomacie (InPost), aby wiedzieć kiedy paczka czeka do odbioru. Wymagane: 1) Parser emaili od Allegro/InPost/DPD/DHL/UPS, 2) Automatyczne skanowanie poczty co 10 minut, 3) System powiadomień w aplikacji (Centrum Powiadomień), 4) Filtrowanie przesyłek (w drodze, gotowe do odbioru, dostarczone), 5) Push notifications"
 
   - task: "Universal Email - Auto-load & Auto-refresh"
     implemented: true
