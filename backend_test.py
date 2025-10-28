@@ -5033,9 +5033,9 @@ if __name__ == "__main__":
             print("Available test modes: reminders, salaries, ai-dates, chat-history, market-intelligence, package-tracking")
             print("Usage: python backend_test.py [reminders|salaries|ai-dates|chat-history|market-intelligence|package-tracking]")
     else:
-        # Default: run comprehensive Market Intelligence tests as requested
-        print("🔍 MARKET INTELLIGENCE COMPREHENSIVE TESTING")
-        print("Testing all suppliers and checking logs as requested")
+        # Default: run comprehensive Package Tracking tests as requested
+        print("📦 PACKAGE TRACKING SYSTEM COMPREHENSIVE TESTING")
+        print("Testing package tracking endpoints as requested")
         print(f"Backend URL: {BASE_URL}")
         print(f"API URL: {API_URL}")
         print("=" * 80)
