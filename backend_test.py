@@ -4921,6 +4921,98 @@ def main_market_intelligence():
     print(f"\nBackend URL tested: {BASE_URL}")
     return results
 
+def main_package_tracking():
+    """Run Package Tracking System comprehensive testing"""
+    print("📦 PACKAGE TRACKING SYSTEM COMPREHENSIVE TESTING")
+    print("Testing package tracking endpoints as requested")
+    print(f"Backend URL: {BASE_URL}")
+    print(f"API URL: {API_URL}")
+    print("=" * 80)
+    
+    # Test backend health first
+    if not test_backend_health():
+        print("❌ Backend health check failed - stopping tests")
+        return
+    
+    results = test_package_tracking_comprehensive()
+    
+    print(f"\nBackend URL tested: {BASE_URL}")
+    return results
+
+def test_package_tracking_comprehensive():
+    """Run comprehensive package tracking tests"""
+    results = {
+        "total_tests": 7,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "details": []
+    }
+    
+    tests = [
+        ("TEST 1: Get Packages (Empty State)", test_get_packages_empty_state),
+        ("TEST 2: Check Mail Accounts", lambda: test_check_mail_accounts()[0]),
+        ("TEST 4: Get Packages with Filter", test_get_packages_with_filter),
+        ("TEST 5: Get Pending Notifications", test_get_pending_notifications),
+        ("TEST 6: Delete Package", test_delete_package),
+        ("TEST 7: Check Scheduler Logs", test_check_scheduler_logs)
+    ]
+    
+    # Special handling for scan-emails test (depends on mail accounts)
+    print("\n" + "="*80)
+    print("STARTING PACKAGE TRACKING TESTS")
+    print("="*80)
+    
+    # Run TEST 2 first to check mail accounts
+    mail_accounts_available, mail_account_id = test_check_mail_accounts()
+    
+    if mail_accounts_available:
+        # Add scan-emails test if mail accounts exist
+        tests.insert(2, ("TEST 2: Scan Emails for Packages", lambda: test_scan_emails_for_packages(mail_account_id)))
+        results["total_tests"] = 7
+    else:
+        print("⚠️  Skipping TEST 2: Scan Emails (no mail accounts available)")
+        results["skipped"] += 1
+        results["total_tests"] = 6
+    
+    # Run all tests
+    for test_name, test_func in tests:
+        try:
+            print(f"\n{'='*60}")
+            print(f"Running: {test_name}")
+            print('='*60)
+            
+            if test_func():
+                results["passed"] += 1
+                results["details"].append(f"✅ {test_name}")
+                print(f"✅ {test_name} - PASSED")
+            else:
+                results["failed"] += 1
+                results["details"].append(f"❌ {test_name}")
+                print(f"❌ {test_name} - FAILED")
+                
+        except Exception as e:
+            results["failed"] += 1
+            results["details"].append(f"❌ {test_name} - ERROR: {str(e)}")
+            print(f"❌ {test_name} - ERROR: {str(e)}")
+    
+    # Print summary
+    print(f"\n{'='*80}")
+    print("PACKAGE TRACKING TESTS SUMMARY")
+    print('='*80)
+    print(f"Total Tests: {results['total_tests']}")
+    print(f"Passed: {results['passed']} ✅")
+    print(f"Failed: {results['failed']} ❌")
+    print(f"Skipped: {results['skipped']} ⚠️")
+    print(f"Success Rate: {(results['passed']/(results['total_tests']-results['skipped'])*100):.1f}%")
+    
+    print(f"\nDetailed Results:")
+    for detail in results["details"]:
+        print(f"  {detail}")
+    
+    print(f"\nBackend URL tested: {BASE_URL}")
+    return results
+
 if __name__ == "__main__":
     # Check if we should run specific tests
     import sys
