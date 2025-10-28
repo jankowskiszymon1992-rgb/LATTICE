@@ -494,6 +494,19 @@ backend:
         comment: "✅ WYSZUKIWARKA DODANA: Dodano pole wyszukiwania w Analityk AI aby łatwo znaleźć produkty. FEATURES: 1) Pole wyszukiwania z ikoną lupy, 2) Real-time filtrowanie podczas pisania, 3) Przycisk X do czyszczenia, 4) Licznik znalezionych produktów (np. 'Znaleziono: 2 produktów'), 5) Działa dla obu sekcji: 'Tabela Porównawcza' (comparisonTable.products) i 'Analiza Trendów' (trendAnalysis.products). UŻYCIE: Wpisz 'kabel', 'lampa', 'przewód', 'gniazdko' itp. - filtruje na bieżąco. Wykonano build i restart. Wymaga testów frontend."
 
 frontend:
+  - task: "Package Tracking - Notifications Page UI"
+    implemented: true
+    working: "NA"
+    file: "/frontend/src/pages/Notifications.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Całkowicie przerobiono Centrum Powiadomień. NOWE FEATURES: 1) Dwie zakładki: 'Przesyłki' i 'Ogólne', 2) Zakładka Przesyłki: lista wszystkich przesyłek, przyciski 'Skanuj emaile' i 'Odśwież', filtry (Wszystkie, W drodze, Do odbioru, Dostarczone), 3) Card dla każdej przesyłki z: nazwa przewoźnika (Allegro, InPost, DPD, DHL, UPS, Poczta Polska), status badge z ikoną (Gotowa do odbioru - zielony, W drodze - żółty, itd.), kod paczkomatu (dla InPost) z MapPin icon, numer śledzenia, przycisk 'Śledź przesyłkę' (otwiera tracking_url), przycisk usuń, 4) Auto-refresh co 2 minuty, 5) Badge z liczbą przesyłek gotowych do odbioru, 6) Spinner podczas skanowania, 7) Empty state z instrukcjami. Wymaga testów frontend."
+
+frontend:
   - task: "Client Management - Add Client Functionality"
     implemented: true
     working: true
