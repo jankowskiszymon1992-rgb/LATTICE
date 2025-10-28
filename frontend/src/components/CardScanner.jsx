@@ -203,6 +203,7 @@ const CardScanner = ({ isOpen, onClose, onScan, title = "Skanuj Wizytówkę" }) 
               size="sm"
               className="absolute top-4 right-4"
               disabled={processing}
+              title="Przełącz kamerę (przód/tył)"
             >
               <SwitchCamera className="h-5 w-5" />
             </Button>
@@ -213,14 +214,16 @@ const CardScanner = ({ isOpen, onClose, onScan, title = "Skanuj Wizytówkę" }) 
                 <div className="text-center text-white">
                   <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4" />
                   <p className="text-lg">Odczytuję wizytówkę...</p>
-                  <p className="text-sm opacity-80">To może potrwać 10-20 sekund</p>
+                  <p className="text-sm opacity-80">To może potrwać 15-30 sekund</p>
+                  <p className="text-xs opacity-60 mt-2">Pierwsze użycie może trwać dłużej</p>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="text-sm text-gray-600 text-center">
-            📸 Skieruj kamerę na wizytówkę i zrób zdjęcie
+          <div className="text-sm text-gray-600 text-center space-y-1">
+            <p>📸 Skieruj kamerę na wizytówkę i zrób zdjęcie</p>
+            <p className="text-xs">💡 Wskazówka: Dobre oświetlenie + wizytówka prosto = lepszy wynik</p>
           </div>
 
           <div className="flex gap-2">
@@ -243,7 +246,7 @@ const CardScanner = ({ isOpen, onClose, onScan, title = "Skanuj Wizytówkę" }) 
             </Button>
             <Button onClick={handleClose} variant="outline" disabled={processing}>
               <X className="h-4 w-4 mr-2" />
-              Anuluj
+              Zamknij
             </Button>
           </div>
         </div>
