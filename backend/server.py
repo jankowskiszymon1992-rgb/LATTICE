@@ -13,6 +13,7 @@ from enum import Enum
 import asyncio
 import re
 import email_service
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 
 ROOT_DIR = Path(__file__).parent
