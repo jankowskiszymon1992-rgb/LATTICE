@@ -216,6 +216,18 @@ backend:
         agent: "testing"
         comment: "✅ SCHEDULER DZIAŁA POPRAWNIE: APScheduler jest uruchomiony i widoczny w logach backendu. W /var/log/supervisor/backend.err.log znaleziono komunikat 'Scheduler started - package scanning every 10 minutes' z timestamp 2025-10-28 17:31:53. Scheduler jest skonfigurowany w server.py (linie 5328-5449) z funkcją auto_scan_packages() uruchamianą co 10 minut. Funkcja startup_event() poprawnie inicjalizuje scheduler przy starcie aplikacji."
 
+  - task: "Package Tracking - Pending Notifications Endpoint"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ GET /api/packages/pending-notifications DZIAŁA POPRAWNIE: Endpoint zwraca poprawną strukturę {\"notifications\": [], \"count\": 0} dla user_email=test@elektron.pl. Endpoint istnieje w kodzie (linia 5261) i filtruje przesyłki z statusami ready_for_pickup, out_for_delivery, delivered gdzie notified=false. Zwraca prawidłowy format JSON, status 200. Brak powiadomień w bazie to normalny stan (empty state)."
+
 backend:
   - task: "Backend API"
     implemented: true
