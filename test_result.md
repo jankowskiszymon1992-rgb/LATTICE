@@ -703,12 +703,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "✅ PRZETESTOWANO: Market Intelligence Scraping - wszystkie endpointy scrapingu działają poprawnie"
-    - "✅ ZWERYFIKOWANO: Kaczmarek Electric jako nowy dostawca - scraping działa (83 produkty)"
-    - "✅ NAPRAWIONO: TME/Conrad/RS Components - brak błędów 'search_terms' - wszystkie działają"
-    - "❌ DO NAPRAWY: Market Intelligence Prices Database - ceny nie są zapisywane do bazy"
+    - "✅ PRZETESTOWANO: Package Tracking System - wszystkie główne endpointy działają poprawnie"
+    - "✅ ZWERYFIKOWANO: Parser emaili - kompletny kod dla wszystkich przewoźników"
+    - "✅ ZWERYFIKOWANO: APScheduler - uruchomiony i skanuje co 10 minut"
+    - "❌ DO KONFIGURACJI: Mail accounts - brak kont pocztowych dla scan-emails"
   stuck_tasks: 
-    - "Market Intelligence - Kaczmarek Electric Prices Database"
+    - "Package Tracking - Scan Emails Endpoint"
   test_all: false
   test_priority: "high_first"
   
