@@ -5321,6 +5321,135 @@ async def delete_tracked_package(package_id: str, user_email: str):
 # Include the router in the main app
 app.include_router(api_router)
 
+
+
+# ============= SCHEDULER FOR AUTOMATIC EMAIL SCANNING =============
+
+scheduler = AsyncIOScheduler()
+
+async def auto_scan_packages():
+    """
+    Automatically scan emails for package tracking information
+    Runs every 10 minutes
+    """
+    try:
+        logger.info("Auto-scanning emails for package tracking...")
+        
+        # Get all mail accounts
+        mail_accounts = await db.mail_accounts.find({}).to_list(1000)
+        
+        for account in mail_accounts:
+            try:
+                user_email = account.get('user_email')
+                account_id = account.get('id')
+                
+                if not user_email or not account_id:
+                    continue
+                
+                # Get password
+                password_key = f"{account['provider'].upper()}_PASSWORD"
+                password = os.environ.get(password_key)
+                
+                if not password:
+                    logger.warning(f"No password for {account['provider']}")
+                    continue
+                
+                # Fetch emails
+                emails = email_service.fetch_emails(
+                    email=account['email'],
+                    password=password,
+                    imap_server=account['imap_server'],
+                    imap_port=account['imap_port'],
+                    folder='INBOX',
+                    limit=50  # Only recent emails
+                )
+                
+                # Parse emails
+                for email_data in emails:
+                    try:
+                        package_info = parse_email_for_package_info(
+                            email_from=email_data.get('from', ''),
+                            email_subject=email_data.get('subject', ''),
+                            email_body=email_data.get('body', ''),
+                            email_html=email_data.get('html', '')
+                        )
+                        
+                        if package_info:
+                            # Check if exists
+                            existing = None
+                            if package_info['tracking_number']:
+                                existing = await db.tracked_packages.find_one({
+                                    "user_email": user_email,
+                                    "tracking_number": package_info['tracking_number']
+                                })
+                            
+                            if not existing:
+                                # Create new
+                                package = TrackedPackage(
+                                    user_email=user_email,
+                                    tracking_number=package_info['tracking_number'],
+                                    carrier=package_info['carrier'],
+                                    status=package_info['status'],
+                                    status_description=package_info['status_description'],
+                                    parcel_locker_code=package_info['parcel_locker_code'],
+                                    tracking_url=package_info['tracking_url'],
+                                    order_number=package_info['order_number'],
+                                    shop_name=package_info['shop_name']
+                                )
+                                
+                                package_dict = package.model_dump()
+                                package_dict['created_at'] = package_dict['created_at'].isoformat()
+                                package_dict['updated_at'] = package_dict['updated_at'].isoformat()
+                                
+                                await db.tracked_packages.insert_one(package_dict)
+                                logger.info(f"New package tracked: {package_info['tracking_number']}")
+                            else:
+                                # Update if status changed
+                                if existing['status'] != package_info['status'].value:
+                                    await db.tracked_packages.update_one(
+                                        {"id": existing['id']},
+                                        {
+                                            "$set": {
+                                                "status": package_info['status'].value,
+                                                "status_description": package_info['status_description'],
+                                                "updated_at": datetime.now(timezone.utc).isoformat(),
+                                                "notified": False
+                                            }
+                                        }
+                                    )
+                                    logger.info(f"Package status updated: {package_info['tracking_number']} -> {package_info['status']}")
+                    
+                    except Exception as e:
+                        logger.error(f"Error parsing email: {e}")
+                        continue
+            
+            except Exception as e:
+                logger.error(f"Error scanning account {account.get('email')}: {e}")
+                continue
+        
+        logger.info("Auto-scan completed")
+    
+    except Exception as e:
+        logger.error(f"Error in auto_scan_packages: {e}")
+
+
+@app.on_event("startup")
+async def startup_event():
+    """
+    Start scheduler on app startup
+    """
+    # Schedule package scanning every 10 minutes
+    scheduler.add_job(auto_scan_packages, 'interval', minutes=10, id='auto_scan_packages')
+    scheduler.start()
+    logger.info("Scheduler started - package scanning every 10 minutes")
+
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    scheduler.shutdown()
+    client.close()
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
