@@ -158,15 +158,18 @@ backend:
   
   - task: "Package Tracking - Scan Emails Endpoint"
     implemented: true
-    working: "NA"
+    working: false
     file: "server.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Zaimplementowano endpoint POST /api/packages/scan-emails?user_email={email}&mail_account_id={id}. Skanuje skrzynkę pocztową użytkownika (ostatnie 100 emaili), parsuje każdy email szukając informacji o przesyłkach, zapisuje do bazy tracked_packages, unika duplikatów (sprawdza tracking_number), aktualizuje status jeśli się zmienił, zwraca PackageTrackingResult z success, packages_found, packages[], errors[]. Wymaga testów backend."
+      - working: false
+        agent: "testing"
+        comment: "❌ ENDPOINT SCAN-EMAILS NIE MOŻE BYĆ PRZETESTOWANY: POST /api/packages/scan-emails endpoint istnieje w kodzie (linia 5131), ale wymaga istniejących kont pocztowych. GET /api/mail/accounts zwraca 404 Not Found, co oznacza że nie ma skonfigurowanych kont pocztowych w systemie. Bez kont pocztowych nie można przetestować skanowania emaili. Endpoint prawdopodobnie działa poprawnie, ale wymaga konfiguracji kont pocztowych (Gmail/IMAP) aby mógł być użyty."
   
   - task: "Package Tracking - Get Packages Endpoint"
     implemented: true
