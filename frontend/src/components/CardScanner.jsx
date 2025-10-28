@@ -47,8 +47,7 @@ const CardScanner = ({ isOpen, onClose, onScan, title = "Skanuj Wizytówkę" }) 
     if (!videoRef.current || !canvasRef.current) return;
 
     setProcessing(true);
-    toast.info('Przetwarzam zdjęcie...');
-
+    
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const context = canvas.getContext('2d');
@@ -57,34 +56,53 @@ const CardScanner = ({ isOpen, onClose, onScan, title = "Skanuj Wizytówkę" }) 
     canvas.height = video.videoHeight;
     context.drawImage(video, 0, 0);
 
-    // Convert to blob
-    canvas.toBlob(async (blob) => {
-      try {
-        // OCR using Tesseract
-        const result = await Tesseract.recognize(blob, 'pol+eng', {
-          logger: m => console.log(m)
-        });
+    try {
+      // Convert to blob
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, 'image/png', 0.95);
+      });
 
-        const text = result.data.text;
-        console.log('OCR Result:', text);
+      toast.info('Rozpoznaję tekst... To może potrwać 15-30 sekund');
 
-        // Parse business card
-        const cardData = parseBusinessCard(text);
-        
-        if (cardData.name || cardData.phone || cardData.email) {
-          toast.success('Wizytówka zeskanowana!');
-          onScan(cardData);
-          handleClose();
-        } else {
-          toast.error('Nie znaleziono danych. Spróbuj ponownie.');
+      // OCR using Tesseract
+      const result = await Tesseract.recognize(blob, 'pol+eng', {
+        logger: (m) => {
+          if (m.status === 'recognizing text') {
+            console.log(`OCR Progress: ${Math.round(m.progress * 100)}%`);
+          }
         }
-      } catch (error) {
-        console.error('OCR error:', error);
-        toast.error('Nie udało się odczytać wizytówki');
-      } finally {
+      });
+
+      const text = result.data.text;
+      console.log('📄 OCR Result:', text);
+
+      if (!text || text.trim().length < 5) {
+        toast.error('Nie rozpoznano tekstu. Spróbuj lepszego zdjęcia.');
         setProcessing(false);
+        return;
       }
-    });
+
+      // Parse business card
+      const cardData = parseBusinessCard(text);
+      
+      console.log('📇 Parsed data:', cardData);
+
+      if (cardData.name || cardData.phone || cardData.email) {
+        toast.success(`✅ Znaleziono: ${cardData.name || cardData.phone || cardData.email}`);
+        onScan(cardData);
+        handleClose();
+      } else {
+        // Fallback - zapisz wszystko w notatkach
+        toast.warning('Nie znaleziono struktury. Zapisuję cały tekst w notatkach.');
+        onScan({ notes: text });
+        handleClose();
+      }
+    } catch (error) {
+      console.error('❌ OCR error:', error);
+      toast.error(`Błąd OCR: ${error.message}`);
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const parseBusinessCard = (text) => {
