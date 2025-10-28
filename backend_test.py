@@ -1437,6 +1437,430 @@ def test_verify_fuel_deletion():
         print(f"❌ Unexpected error: {str(e)}")
         return False
 
+# ============= PACKAGE TRACKING SYSTEM TESTING =============
+
+def test_get_packages_empty_state():
+    """TEST 1: GET /api/packages - Pobieranie przesyłek (empty state)"""
+    print("\n=== TEST 1: Package Tracking - Get Packages (Empty State) ===")
+    
+    url = f"{API_URL}/packages?user_email=test@elektron.pl"
+    
+    try:
+        print(f"Sending GET request to: {url}")
+        
+        response = requests.get(url, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure
+            required_fields = ["packages", "count"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify packages is a list
+            if not isinstance(response_data["packages"], list):
+                print("❌ Packages field is not a list")
+                return False
+            
+            # Verify count is a number
+            if not isinstance(response_data["count"], int):
+                print("❌ Count field is not an integer")
+                return False
+            
+            # For empty state, expect empty list and count 0
+            if response_data["count"] == 0 and len(response_data["packages"]) == 0:
+                print("✅ Empty state response correct: {\"packages\": [], \"count\": 0}")
+            else:
+                print(f"⚠️  Not empty state: count={response_data['count']}, packages={len(response_data['packages'])}")
+            
+            print("✅ Get Packages endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_check_mail_accounts():
+    """TEST 2: Check if mail accounts exist before testing scan-emails"""
+    print("\n=== TEST 2: Check Mail Accounts ===")
+    
+    url = f"{API_URL}/mail/accounts"
+    
+    try:
+        print(f"Sending GET request to: {url}")
+        
+        response = requests.get(url, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Check if we have any mail accounts
+            if isinstance(response_data, list) and len(response_data) > 0:
+                print(f"✅ Found {len(response_data)} mail account(s)")
+                first_account = response_data[0]
+                if "id" in first_account:
+                    print(f"First account ID: {first_account['id']}")
+                    return True, first_account["id"]
+                else:
+                    print("❌ First account missing ID field")
+                    return False, None
+            else:
+                print("⚠️  No mail accounts found - scan-emails test will be skipped")
+                return False, None
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            print("⚠️  Mail accounts endpoint not available - scan-emails test will be skipped")
+            return False, None
+            
+    except Exception as e:
+        print(f"❌ Error checking mail accounts: {str(e)}")
+        print("⚠️  Mail accounts check failed - scan-emails test will be skipped")
+        return False, None
+
+def test_scan_emails_for_packages(mail_account_id):
+    """TEST 2: POST /api/packages/scan-emails - Skanowanie emaili"""
+    print("\n=== TEST 2: Package Tracking - Scan Emails ===")
+    
+    url = f"{API_URL}/packages/scan-emails?user_email=test@elektron.pl&mail_account_id={mail_account_id}"
+    
+    try:
+        print(f"Sending POST request to: {url}")
+        
+        response = requests.post(url, timeout=30)  # Longer timeout for email scanning
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure
+            required_fields = ["success", "packages_found", "packages", "errors"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify success is boolean
+            if not isinstance(response_data["success"], bool):
+                print("❌ Success field is not boolean")
+                return False
+            
+            # Verify packages_found is integer
+            if not isinstance(response_data["packages_found"], int):
+                print("❌ Packages_found field is not integer")
+                return False
+            
+            # Verify packages is list
+            if not isinstance(response_data["packages"], list):
+                print("❌ Packages field is not a list")
+                return False
+            
+            # Verify errors is list
+            if not isinstance(response_data["errors"], list):
+                print("❌ Errors field is not a list")
+                return False
+            
+            print(f"✅ Scan Emails response structure correct:")
+            print(f"   Success: {response_data['success']}")
+            print(f"   Packages found: {response_data['packages_found']}")
+            print(f"   Packages list length: {len(response_data['packages'])}")
+            print(f"   Errors count: {len(response_data['errors'])}")
+            
+            # If packages found, verify structure
+            if response_data["packages_found"] > 0:
+                for i, package in enumerate(response_data["packages"]):
+                    print(f"   Package {i+1}: {package.get('carrier', 'Unknown')} - {package.get('status', 'Unknown')}")
+            
+            print("✅ Scan Emails endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_get_packages_with_filter():
+    """TEST 4: GET /api/packages - Pobieranie z filtrem statusu"""
+    print("\n=== TEST 4: Package Tracking - Get Packages with Status Filter ===")
+    
+    url = f"{API_URL}/packages?user_email=test@elektron.pl&status=in_transit"
+    
+    try:
+        print(f"Sending GET request to: {url}")
+        
+        response = requests.get(url, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure
+            required_fields = ["packages", "count"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify packages is a list
+            if not isinstance(response_data["packages"], list):
+                print("❌ Packages field is not a list")
+                return False
+            
+            # Verify count matches packages length
+            if response_data["count"] != len(response_data["packages"]):
+                print(f"❌ Count mismatch. Count: {response_data['count']}, Packages length: {len(response_data['packages'])}")
+                return False
+            
+            # If packages exist, verify they all have in_transit status
+            if response_data["count"] > 0:
+                for package in response_data["packages"]:
+                    if package.get("status") != "in_transit":
+                        print(f"❌ Package has wrong status. Expected: in_transit, Got: {package.get('status')}")
+                        return False
+                print(f"✅ All {response_data['count']} packages have 'in_transit' status")
+            else:
+                print("⚠️  No packages with 'in_transit' status found")
+            
+            print("✅ Get Packages with filter endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_get_pending_notifications():
+    """TEST 5: GET /api/packages/pending-notifications"""
+    print("\n=== TEST 5: Package Tracking - Get Pending Notifications ===")
+    
+    url = f"{API_URL}/packages/pending-notifications?user_email=test@elektron.pl"
+    
+    try:
+        print(f"Sending GET request to: {url}")
+        
+        response = requests.get(url, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure
+            required_fields = ["notifications", "count"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify notifications is a list
+            if not isinstance(response_data["notifications"], list):
+                print("❌ Notifications field is not a list")
+                return False
+            
+            # Verify count matches notifications length
+            if response_data["count"] != len(response_data["notifications"]):
+                print(f"❌ Count mismatch. Count: {response_data['count']}, Notifications length: {len(response_data['notifications'])}")
+                return False
+            
+            print(f"✅ Pending Notifications response structure correct:")
+            print(f"   Count: {response_data['count']}")
+            print(f"   Notifications list length: {len(response_data['notifications'])}")
+            
+            # If notifications exist, verify they have correct statuses
+            if response_data["count"] > 0:
+                valid_statuses = ["ready_for_pickup", "out_for_delivery", "delivered"]
+                for notification in response_data["notifications"]:
+                    status = notification.get("status")
+                    if status not in valid_statuses:
+                        print(f"❌ Invalid notification status: {status}")
+                        return False
+                    print(f"   Notification: {notification.get('carrier', 'Unknown')} - {status}")
+                print(f"✅ All notifications have valid statuses")
+            else:
+                print("⚠️  No pending notifications found")
+            
+            print("✅ Get Pending Notifications endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_delete_package():
+    """TEST 6: DELETE /api/packages/{id} - Test with first available package"""
+    print("\n=== TEST 6: Package Tracking - Delete Package ===")
+    
+    # First, get packages to find one to delete
+    get_url = f"{API_URL}/packages?user_email=test@elektron.pl"
+    
+    try:
+        print(f"Getting packages list from: {get_url}")
+        
+        get_response = requests.get(get_url, timeout=15)
+        
+        if get_response.status_code == 200:
+            packages_data = get_response.json()
+            
+            if packages_data["count"] > 0:
+                # Get first package ID
+                package_id = packages_data["packages"][0]["id"]
+                print(f"Found package to delete: {package_id}")
+                
+                # Now delete it
+                delete_url = f"{API_URL}/packages/{package_id}?user_email=test@elektron.pl"
+                
+                print(f"Sending DELETE request to: {delete_url}")
+                
+                delete_response = requests.delete(delete_url, timeout=15)
+                
+                print(f"Response status: {delete_response.status_code}")
+                
+                if delete_response.status_code == 200:
+                    response_data = delete_response.json()
+                    print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+                    
+                    # Verify success message
+                    if "message" in response_data:
+                        expected_message = "Przesyłka usunięta pomyślnie"
+                        if expected_message in response_data["message"]:
+                            print(f"✅ DELETE response correct: {response_data['message']}")
+                            return True
+                        else:
+                            print(f"❌ Unexpected message: {response_data['message']}")
+                            return False
+                    else:
+                        print("❌ No success message in response")
+                        return False
+                        
+                else:
+                    print(f"❌ DELETE request failed with status {delete_response.status_code}")
+                    try:
+                        error_data = delete_response.json()
+                        print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+                    except:
+                        print(f"Error text: {delete_response.text}")
+                    return False
+                    
+            else:
+                print("⚠️  No packages found to delete - test skipped")
+                return True  # Not a failure, just no data to test with
+                
+        else:
+            print(f"❌ Failed to get packages list: {get_response.status_code}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_check_scheduler_logs():
+    """TEST 7: Check scheduler logs in backend"""
+    print("\n=== TEST 7: Package Tracking - Check Scheduler Logs ===")
+    
+    try:
+        # Check supervisor backend logs for scheduler messages
+        print("Checking backend logs for scheduler activity...")
+        
+        import subprocess
+        result = subprocess.run(
+            ["tail", "-n", "50", "/var/log/supervisor/backend.out.log"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+        
+        if result.returncode == 0:
+            log_content = result.stdout
+            
+            # Look for scheduler-related messages
+            scheduler_messages = [
+                "Scheduler started - package scanning every 10 minutes",
+                "auto_scan_packages",
+                "APScheduler"
+            ]
+            
+            found_messages = []
+            for message in scheduler_messages:
+                if message in log_content:
+                    found_messages.append(message)
+            
+            if found_messages:
+                print(f"✅ Found scheduler activity in logs:")
+                for msg in found_messages:
+                    print(f"   - {msg}")
+                return True
+            else:
+                print("⚠️  No scheduler messages found in recent logs")
+                print("Recent log content (last 10 lines):")
+                lines = log_content.split('\n')[-10:]
+                for line in lines:
+                    if line.strip():
+                        print(f"   {line}")
+                return False
+                
+        else:
+            print(f"❌ Failed to read backend logs: {result.stderr}")
+            return False
+            
+    except subprocess.TimeoutExpired:
+        print("❌ Timeout reading backend logs")
+        return False
+    except Exception as e:
+        print(f"❌ Error checking scheduler logs: {str(e)}")
+        return False
+
 # ============= MARKET INTELLIGENCE SCRAPING TESTING =============
 
 def test_market_intelligence_scrape_kaczmarek_electric():
