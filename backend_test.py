@@ -1814,49 +1814,69 @@ def test_check_scheduler_logs():
         print("Checking backend logs for scheduler activity...")
         
         import subprocess
-        result = subprocess.run(
-            ["tail", "-n", "50", "/var/log/supervisor/backend.out.log"],
-            capture_output=True,
-            text=True,
-            timeout=10
-        )
         
-        if result.returncode == 0:
-            log_content = result.stdout
-            
-            # Look for scheduler-related messages
-            scheduler_messages = [
-                "Scheduler started - package scanning every 10 minutes",
-                "auto_scan_packages",
-                "APScheduler"
-            ]
-            
-            found_messages = []
-            for message in scheduler_messages:
-                if message in log_content:
-                    found_messages.append(message)
-            
-            if found_messages:
-                print(f"✅ Found scheduler activity in logs:")
-                for msg in found_messages:
-                    print(f"   - {msg}")
-                return True
-            else:
-                print("⚠️  No scheduler messages found in recent logs")
-                print("Recent log content (last 10 lines):")
-                lines = log_content.split('\n')[-10:]
-                for line in lines:
-                    if line.strip():
-                        print(f"   {line}")
-                return False
+        # Check both output and error logs
+        log_files = [
+            "/var/log/supervisor/backend.out.log",
+            "/var/log/supervisor/backend.err.log"
+        ]
+        
+        scheduler_messages = [
+            "Scheduler started - package scanning every 10 minutes",
+            "auto_scan_packages",
+            "APScheduler"
+        ]
+        
+        found_messages = []
+        
+        for log_file in log_files:
+            try:
+                result = subprocess.run(
+                    ["tail", "-n", "50", log_file],
+                    capture_output=True,
+                    text=True,
+                    timeout=10
+                )
                 
+                if result.returncode == 0:
+                    log_content = result.stdout
+                    
+                    for message in scheduler_messages:
+                        if message in log_content:
+                            found_messages.append(f"{message} (in {log_file})")
+                            
+            except Exception as e:
+                print(f"⚠️  Could not read {log_file}: {str(e)}")
+                continue
+        
+        if found_messages:
+            print(f"✅ Found scheduler activity in logs:")
+            for msg in found_messages:
+                print(f"   - {msg}")
+            return True
         else:
-            print(f"❌ Failed to read backend logs: {result.stderr}")
+            print("⚠️  No scheduler messages found in recent logs")
+            
+            # Show recent content from error log (most likely to have scheduler info)
+            try:
+                result = subprocess.run(
+                    ["tail", "-n", "10", "/var/log/supervisor/backend.err.log"],
+                    capture_output=True,
+                    text=True,
+                    timeout=10
+                )
+                
+                if result.returncode == 0:
+                    print("Recent error log content (last 10 lines):")
+                    lines = result.stdout.split('\n')
+                    for line in lines:
+                        if line.strip():
+                            print(f"   {line}")
+            except:
+                pass
+                
             return False
             
-    except subprocess.TimeoutExpired:
-        print("❌ Timeout reading backend logs")
-        return False
     except Exception as e:
         print(f"❌ Error checking scheduler logs: {str(e)}")
         return False
