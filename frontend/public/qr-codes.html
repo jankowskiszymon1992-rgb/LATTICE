@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Kod - Szymon Jankowski Elektron</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .qr-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .qr-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        #qrcode1, #qrcode2, #qrcode3 {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+        .info h3 {
+            color: #1976D2;
+            margin-top: 0;
+        }
+        .data-display {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+        .button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        .button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 QR Kody - Szymon Jankowski | Elektron</h1>
+        
+        <div class="info">
+            <h3>👤 Twoje Dane:</h3>
+            <div class="data-display">
+                <strong>Imię i Nazwisko:</strong> Szymon Jankowski<br>
+                <strong>Firma:</strong> Elektron<br>
+                <strong>Adres:</strong> ul. Poprzeczna 5, Nowa Wieś<br>
+                <strong>Kod pocztowy:</strong> 64-030<br>
+                <strong>Miasto:</strong> Śmigiel<br>
+                <strong>Telefon:</strong> 726802215<br>
+                <strong>Email:</strong> jankowskiszymon@wp.pl<br>
+                <strong>NIP:</strong> 6981792942
+            </div>
+        </div>
+
+        <div class="qr-section">
+            <h2>🎫 QR #1 - vCard (Wizytówka)</h2>
+            <p>Format wizytówki - najlepszy do dodania do kontaktów w telefonie</p>
+            <div id="qrcode1"></div>
+            <br>
+            <button class="button" onclick="downloadQR('qrcode1', 'Elektron_vCard')">⬇️ Pobierz QR</button>
+            <button class="button" onclick="printQR('qrcode1')">🖨️ Drukuj</button>
+        </div>
+
+        <div class="qr-section">
+            <h2>📋 QR #2 - JSON (Dla Elektron App)</h2>
+            <p>Format JSON - skanuj w aplikacji Elektron</p>
+            <div id="qrcode2"></div>
+            <br>
+            <button class="button" onclick="downloadQR('qrcode2', 'Elektron_JSON')">⬇️ Pobierz QR</button>
+            <button class="button" onclick="printQR('qrcode2')">🖨️ Drukuj</button>
+        </div>
+
+        <div class="qr-section">
+            <h2>📞 QR #3 - Telefon (Prosty)</h2>
+            <p>Tylko numer telefonu - szybkie dodanie kontaktu</p>
+            <div id="qrcode3"></div>
+            <br>
+            <button class="button" onclick="downloadQR('qrcode3', 'Elektron_Telefon')">⬇️ Pobierz QR</button>
+            <button class="button" onclick="printQR('qrcode3')">🖨️ Drukuj</button>
+        </div>
+
+        <div class="info">
+            <h3>💡 Jak Używać:</h3>
+            <ol style="line-height: 2;">
+                <li><strong>QR #1 (vCard):</strong> Klienci mogą zeskanować telefonem → automatycznie dodaje Cię do kontaktów</li>
+                <li><strong>QR #2 (JSON):</strong> Użyj w aplikacji Elektron → Klienci → Skanuj QR</li>
+                <li><strong>QR #3 (Telefon):</strong> Najszybszy - tylko numer telefonu</li>
+                <li><strong>Drukuj:</strong> Wydrukuj i umieść na wizytówkach, ulotkach, fakturach</li>
+                <li><strong>Wyślij:</strong> Wyślij plik PNG klientom przez WhatsApp/Email</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // QR Code 1 - vCard
+        const vcardData = `BEGIN:VCARD
+VERSION:3.0
+FN:Szymon Jankowski
+ORG:Elektron
+TEL:+48726802215
+EMAIL:jankowskiszymon@wp.pl
+ADR:;;ul. Poprzeczna 5;Nowa Wieś;Śmigiel;64-030;Polska
+NOTE:NIP: 6981792942
+END:VCARD`;
+
+        new QRCode(document.getElementById("qrcode1"), {
+            text: vcardData,
+            width: 300,
+            height: 300,
+            colorDark: "#667eea",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // QR Code 2 - JSON
+        const jsonData = JSON.stringify({
+            name: "Szymon Jankowski",
+            company: "Elektron",
+            phone: "726802215",
+            email: "jankowskiszymon@wp.pl",
+            address: "ul. Poprzeczna 5, Nowa Wieś",
+            city: "Śmigiel",
+            postal_code: "64-030",
+            nip: "6981792942"
+        });
+
+        new QRCode(document.getElementById("qrcode2"), {
+            text: jsonData,
+            width: 300,
+            height: 300,
+            colorDark: "#764ba2",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // QR Code 3 - Phone only
+        new QRCode(document.getElementById("qrcode3"), {
+            text: "+48726802215",
+            width: 300,
+            height: 300,
+            colorDark: "#2196F3",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Download function
+        function downloadQR(elementId, filename) {
+            const canvas = document.querySelector(`#${elementId} canvas`);
+            const url = canvas.toDataURL("image/png");
+            const link = document.createElement('a');
+            link.download = `${filename}.png`;
+            link.href = url;
+            link.click();
+        }
+
+        // Print function
+        function printQR(elementId) {
+            const qrElement = document.getElementById(elementId);
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>Drukuj QR Kod</title></head><body>');
+            printWindow.document.write('<div style="text-align:center; padding:50px;">');
+            printWindow.document.write('<h1>Szymon Jankowski - Elektron</h1>');
+            printWindow.document.write(qrElement.innerHTML);
+            printWindow.document.write('</div></body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>
