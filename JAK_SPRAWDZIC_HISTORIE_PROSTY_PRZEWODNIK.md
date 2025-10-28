@@ -23,7 +23,7 @@
 
 6. **Wejdź na aplikację:**
    ```
-   https://elektron-hub.preview.emergentagent.com
+   https://smartbiz-hub-9.preview.emergentagent.com
    ```
 
 ---

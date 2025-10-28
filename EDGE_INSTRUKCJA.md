@@ -27,7 +27,7 @@ Nie musisz nic pobierać - wystarczy otworzyć Edge i wejść na aplikację.
 
 1. W pasku adresu (na górze) wpisz:
 ```
-https://elektron-hub.preview.emergentagent.com
+https://smartbiz-hub-9.preview.emergentagent.com
 ```
 
 2. Naciśnij **Enter**
@@ -106,7 +106,7 @@ Edge jest też dostępny na telefonie:
 1. Otwórz Edge
 2. Wpisz w pasek:
 ```
-https://elektron-hub.preview.emergentagent.com
+https://smartbiz-hub-9.preview.emergentagent.com
 ```
 3. **Działa!** 🎉
 
@@ -121,7 +121,7 @@ https://elektron-hub.preview.emergentagent.com
 ## 🎯 PODSUMOWANIE:
 
 1. 🌐 Otwórz **Microsoft Edge** (już masz!)
-2. 📝 Wpisz: https://elektron-hub.preview.emergentagent.com
+2. 📝 Wpisz: https://smartbiz-hub-9.preview.emergentagent.com
 3. ✅ **DZIAŁA BEZ DEVTOOLS!**
 
 ---

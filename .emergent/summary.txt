@@ -1,88 +1,111 @@
 <analysis>
-The previous AI engineer effectively tackled several critical issues and feature enhancements for the Elektron application. Initially, the focus was on resolving the non-functional AI chat history for both AI Assistant and AI Analyst. The engineer successfully diagnosed that the UI modal for displaying history was missing, implemented it, and subsequently fixed a  vs  mismatch in API calls and added session deletion functionality.
+The AI engineer successfully enhanced the Elektron application through several iterations. Initial work focused on fixing AI chat history, improving Market Intelligence (adding products, scraping), and overhauling email functionality to a universal IMAP/SMTP system. Subsequent tasks included a full Polish translation, logical menu reordering, and implementing auto-loading/refresh for the Universal Mail client.
 
-Following this, the engineer addressed problems with the Market Intelligence module, specifically enabling the addition of new products by resolving a  serialization error on the backend and improving scraping logic for new and existing suppliers, including adding Kaczmarek Electric.
-
-A significant portion of the work was dedicated to overhauling the email functionality. The original Gmail-specific integration was replaced with a universal IMAP/SMTP system to support providers like WP.pl and Gmail simultaneously. This involved creating new backend services, updating frontend components, ensuring proper email readability (HTML to plain text conversion), implementing folder management, and resolving numerous backend syntax errors and crucial routing misconfigurations ( order). Repeated React rendering errors () were systematically debugged and fixed by correcting state initialization and  handler implementations. The engineer also verified the client management functionality was working.
+Key feature additions involved a Notetaking system, a Time Center (clock, timer, stopwatch, alarm with push notifications), a Notifications Center with a webhook endpoint, and comprehensive email attachment handling (preview, download, print). The engineer also implemented product search in both AI Analyst and Market Intelligence. Further enhancements included a QR code scanner for client data, basic geolocation for projects, a simple CSS-based dashboard chart, voice dictation in the Notetaking app, and a public project sharing link. Debugging involved fixing React rendering errors, build failures, and refining UI interactions. The latest work involved generating QR codes for user data and addressing a misunderstanding about 40 PDF files (which was 40 emails).
 </analysis>
 
 <product_requirements>
-The Elektron application offers core features like client/project management, work hour tracking, PWA capabilities, and calculators. Recent expansions aim to transform it into a comprehensive business tool.
-
-Key new requirements include:
-1.  **Personal AI Assistant:** Core chat and voice capabilities, eventually integrating financial analysis, OCR, automated payroll, smart purchasing.
-2.  **Employee System:** Management of helper staff work hours and earnings calculation.
-3.  **Detailed Financial Management System:** OCR for invoices/receipts, categorized summaries, export options, and yearly charts.
-4.  **Reminders System:** Monthly recurring payments and custom notes with push notifications.
-5.  **Elektron Market Intelligence (New Application):**
-    *   **Price Monitoring:** Web scraping from electrical wholesalers (Kanlux, TME, Conrad, RS Components) for competitor price comparison and alerts.
-    *   **Sales Trend Analysis:** Identifying best-selling products and predicting demand.
-    *   **USD Exchange Rate Monitoring:** Tracking USD/PLN, correlating with cable prices, and providing alerts.
-    *   **AI Analyst:** Intelligent AI agent (Claude Sonnet 4, GPT-5) for market data analysis, reports, buying/pricing recommendations, and interactive chat with full app data access.
-    *   **Chat History:** For both AI agents, with editable titles and conversation resumption.
-6.  **Universal Email Client:** Replace existing Gmail integration with a universal IMAP/SMTP client supporting multiple providers (e.g., WP.pl, Gmail) for reading, sending, attachments, and folder management.
+The Elektron application aims to be a comprehensive business tool. Initial core features included client/project management, work hour tracking, and PWA capabilities. Recent requirements expanded this to:
+- **Personal AI Assistant & AI Analyst:** Core chat/voice, market data analysis, reports, recommendations, with chat history and sessions.
+- **Employee & Financial Systems:** Management, earnings, OCR for invoices, categorized summaries, reminders.
+- **Market Intelligence:** Web scraping for price monitoring, sales trend analysis, USD exchange rate tracking.
+- **Universal Email Client:** IMAP/SMTP support for multiple providers (WP.pl, Gmail) for reading, sending, attachments, folder management, auto-loading, and auto-refresh.
+- **Notetaking System:** A simple in-app notepad for quick saving.
+- **Time Management:** A Centrum Czasu including live clock, timer, stopwatch, and alarm with push notifications.
+- **Centralized Notifications:** A Centrum Powiadomień with a webhook endpoint to collect internal and external alerts.
+- **File Management:** A Moje Pliki system allowing saving attachments from emails to categorized folders (Email, AI, Roboty, Inne), with in-app preview, download, and delete options, and simultaneous local download.
+- **Enhanced UI/UX:** Full Polish translation, logical menu grouping, product search in AI Analyst and Market Intelligence.
+- **Client & Project Features:** QR code scanner for adding client data, business card OCR, basic project geolocation, simple dashboard charts, voice dictation in notes, and public project sharing links.
 </product_requirements>
 
 <key_technical_concepts>
--   **Backend**: FastAPI (Python), MongoDB (Motor driver),  (LLMs), OpenAI Whisper API, Claude Sonnet 4, GPT-5, , ,  (for scraping).
--   **Frontend**: React 18, React Router, Axios, Tailwind CSS, Shadcn/UI (Radix UI), PWA (Service Worker).
--   **Architecture**: Monorepo (React + FastAPI) for Elektron, separate for Market Intelligence.
+- **Backend:** FastAPI (Python), MongoDB (Motor driver),  (LLMs), OpenAI Whisper API, , , .
+- **Frontend:** React 18, React Router, Axios, Tailwind CSS, Shadcn/UI (Radix UI), PWA (Service Worker), ,  (for OCR), ,  (for mapping).
+- **Architecture:** Monorepo (React + FastAPI) for Elektron.
+- **External Services:** OpenStreetMap Nominatim API (for reverse geocoding).
 </key_technical_concepts>
 
 <code_architecture>
-The application uses a monorepo approach for Elektron and Elektron Market Intelligence with FastAPI (Python) for the backend, React for the frontend, and MongoDB as the database.
+The application uses a monorepo approach with FastAPI (Python) for the backend, React for the frontend, and MongoDB as the database.
 
 
 
 -   ****: Core FastAPI backend.
     -   **Summary**: Manages all API endpoints.
-    -   **Changes**: Extensive additions for financial, employee, reminder, Market Intelligence (products, prices, USD rates, scraping logs, AI reports, AI chat), and AI Analyst features. Fixed  serialization.
-        -   **AI Assistant/AI Analyst**: Modified  logic, adjusted AI prompt for timezone.
-        -   **Market Intelligence**: Implemented API endpoints for product management ( GET, POST, DELETE). Modified scraping logic to fetch products from MongoDB, fixed  serialization for prices, added  as a supplier, included retry logic and better validation in scraping, and added a  endpoint. A temporary  endpoint was added for debugging.
-        -   **Mail**: Initial fix for Gmail auth callback redirection using internal URLs. Later, new universal email endpoints (, , ) were added. Critical fix involved repositioning these new email endpoints in  to be *before*  to ensure they are registered. Multiple syntax errors in Python code were fixed.
--   ****: **(NEW FILE)**
-    -   **Summary**: Contains logic for universal IMAP/SMTP email interactions.
-    -   **Changes**: Implemented functions for detecting email providers (WP.pl, Gmail, O2, etc.), fetching emails, sending emails, and handling email bodies (including HTML to plain text conversion). This file was created to abstract the universal email functionality. Multiple syntax errors were corrected during its development, including missing dictionary braces and incorrect function definitions.
+    -   **Changes**: Added models and CRUD endpoints for Notes, Notifications, Alarms, and Saved Files. Added endpoint for email attachment downloads.
+-   ****: Contains universal IMAP/SMTP logic.
+    -   **Summary**: Handles email fetching, sending, and now attachment handling.
+    -   **Changes**: Implemented  function for specific email attachments.
 -   ****: Main React router.
     -   **Summary**: Defines frontend routes.
-    -   **Changes**: Routes for  and . The route for  was updated to point to the new  component instead of .
+    -   **Changes**: Added routes for , , , , and .
 -   ****: Centralized API service.
     -   **Summary**: Encapsulates Axios API calls.
-    -   **Changes**: Added global Axios interceptor to aggressively disable cache for all GET requests.
+    -   **Changes**: No new explicit changes, but used extensively for new features.
+-   ****: Global layout and navigation.
+    -   **Summary**: Renders the main navigation menu.
+    -   **Changes**: Reordered menu items logically into sections (BIZNES, ZARZĄDZANIE, KOMUNIKACJA, AI I ANALITYKA, NARZĘDZIA). Added new menu items for Notes, Centrum Czasu, Powiadomienia, and Moje Pliki.
+-   ****: **(NEW FILE)**
+    -   **Summary**: React component for scanning QR codes using .
+    -   **Changes**: Created to handle QR code scanning logic. Updated with Polish error messages and improved error handling.
+-   ****: **(NEW FILE)**
+    -   **Summary**: React component for scanning business cards using OCR (Tesseract.js).
+    -   **Changes**: Created to capture images and perform OCR to extract client data. Updated with improved parsing and Polish UI.
 -   ****: AI Assistant page.
-    -   **Summary**: UI for AI Assistant chat and voice input.
-    -   **Changes**: Added a full modal UI for displaying chat history, including session titles and a delete button ( icon). Modified API calls for loading and deleting sessions to use  instead of  to match backend response.
--   ****: Market Intelligence dashboard.
-    -   **Summary**: Displays scraped data, USD rates, analysis.
-    -   **Changes**: UI components (Dialog, Input, Button) for managing (adding/deleting) monitored products were present. Frontend interaction for adding products was validated to work after backend fixes.
+    -   **Summary**: UI for AI Assistant chat and history.
+    -   **Changes**: Ensured all UI texts are in Polish.
 -   ****: AI Analyst page.
     -   **Summary**: AI-driven market analysis and chat.
-    -   **Changes**: Similar to , a full modal UI for chat history and delete button ( icon) were added. API calls for loading and deleting sessions were updated to use .
--   ****: (OLD) Gmail-specific mail component.
-    -   **Summary**: Previously handled Gmail integration.
-    -   **Changes**: Was retained for reference but effectively replaced by . Minimal changes for testing existing backend.
--   ****: **(NEW FILE)**
-    -   **Summary**: New React component for universal email client (IMAP/SMTP).
-    -   **Changes**: Implemented UI for adding email accounts, displaying a list of emails in a selected folder, fetching folders, and showing readable email content. Fixed React rendering errors:  state initialization was changed from a string array to an object array, and  handlers () were correctly wrapped in arrow functions () to prevent event objects from being rendered as React children.
--   ****: PWA Service Worker.
-    -   **Summary**: Manages caching and notifications.
-    -   **Changes**: Repeatedly incremented cache version and excluded POST/PUT/DELETE requests from caching.
+    -   **Changes**: Added a search input and filtering logic for products in both the comparison table and trend analysis sections. Ensured all UI texts are in Polish.
 -   ****: Clients management page.
     -   **Summary**: UI for adding, editing, and viewing clients.
-    -   **Changes**: No explicit code changes were made here, but its functionality for adding clients was verified by the agent.
+    -   **Changes**: Integrated Skanuj QR button with  and Zrób zdjęcie wizytówki button with  for client data input. Fixed UI dialog closing issues during integration.
+-   ****: Dashboard page.
+    -   **Summary**: Displays key metrics.
+    -   **Changes**: Ensured all UI texts are in Polish (e.g., zlecenia to projekty). Added a simple CSS-only bar chart for projects.
+-   ****: Market Intelligence dashboard.
+    -   **Summary**: Displays scraped data, USD rates, analysis.
+    -   **Changes**: Added a search input field and filtering logic for monitored products. Ensured all UI texts are in Polish. Renamed Analiza Rynku to Inteligencja Rynkowa.
+-   ****: **(NEW FILE)**
+    -   **Summary**: New React component for simple notetaking.
+    -   **Changes**: Implemented CRUD UI for notes. Integrated voice dictation functionality with a microphone button in the note creation/editing form.
+-   ****: Projects management page.
+    -   **Summary**: UI for project details.
+    -   **Changes**: Ensured all UI texts are in Polish. Added basic geolocation fields (, , ) with a Pobierz lokalizację button that performs reverse geocoding to display the address. Added a Udostępnij (Share) button to copy a public project link.
+-   ****: **(NEW FILE)**
+    -   **Summary**: New React component for time management.
+    -   **Changes**: Implemented UI for a live clock, timer, stopwatch, and alarm. Fixed alarm functionality by requesting notification permissions, improving alarm sound, increasing check frequency, and adding a Testuj Budzik button.
+-   ****: **(NEW FILE)**
+    -   **Summary**: New React component for a centralized notification center.
+    -   **Changes**: Displays a webhook endpoint example and a list of notifications (initially empty).
+-   ****: Universal email client.
+    -   **Summary**: New React component for universal email client.
+    -   **Changes**: Implemented localStorage for selected account/folder, auto-loading of inbox on tab open, and auto-refresh every 60 seconds. Fixed React rendering errors. Added display of attachment count in email list. Implemented attachment list in email detail modal with Podgląd (PDF viewer), Pobierz, and Drukuj buttons. Added dialog for saving attachments to Moje Pliki with category selection.
+-   ****: **(NEW FILE)**
+    -   **Summary**: New React component for managing saved files.
+    -   **Changes**: Created to display a list of files saved from emails, AI, Roboty, or other sources, with options for preview, re-download, and deletion.
+-   ****: **(NEW FILE)**
+    -   **Summary**: New React component for public view of a project.
+    -   **Changes**: Created to display read-only project details (status, location, dates, description, notes) to external clients via a shareable link.
 </code_architecture>
 
 <pending_tasks>
--   **Fix n8n Integration**: Resolve external access issues for n8n for email automation (currently deferred).
--   **Personal AI Agent (Advanced Features)**: Implement automated payroll calculation and smart purchasing (beyond financial OCR and charts, which are done).
--   **Voice Assistant (for Employees)**: Integrate voice input for reporting employee work hours, parsing names, hours, and dates, and calculating earnings.
--   **Market Intelligence Product Management UI**: Fully implement the frontend UI for *editing* and *deleting* products from the monitored list. Only adding was addressed from the frontend and delete via backend.
+- **Fix n8n Integration**: Resolve external access issues for n8n for email automation.
+- **Personal AI Agent (Advanced Features)**: Implement automated payroll calculation and smart purchasing.
+- **Voice Assistant (for Employees)**: Integrate voice input for reporting employee work hours, parsing names, hours, and dates, and calculating earnings.
+- **Market Intelligence Product Management UI**: Fully implement the frontend UI for *editing* and *deleting* products from the monitored list (only adding was addressed from the frontend, delete via backend).
+- **Automatyczne Backupy do Google Drive**: Implement automatic database backups to Google Drive.
+- **Dwustopniowa Weryfikacja (2FA)**: Implement Two-Factor Authentication using Google Authenticator.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary, the AI engineer successfully addressed a recurring  in the  component. This error arose because an event object was being implicitly passed to the  function when  was used directly in JSX, causing React to attempt rendering the event object as a child. The engineer identified two instances of this in  (lines 220 and 328). The fix involved wrapping these calls in arrow functions, changing  to , ensuring the event object is not directly passed to  as its first argument when it expects a  parameter. After applying these changes, a production build was performed, and the frontend was restarted. The application is now expected to be free of this specific React rendering error in the Universal Mail section.
+Immediately before this summary, the AI engineer successfully implemented several user requests for the Elektron application:
+1.  **Fixed remaining English strings**: All UI texts in  and  were translated to Polish, and a misleading error message in  was localized.
+2.  **Generated QR codes**: Based on user-provided personal and company data (Szymon Jankowski, Elektron, address, NIP, email, phone number), the AI engineer generated three versions of QR codes (JSON, phone number, vCard) and provided them in an HTML file () accessible in the  directory.
+
+The last user message was potrzebuje url allegro, which the AI engineer interpreted as a request for the *online accessible URL* for the recently generated QR code HTML file. The engineer was in the process of moving this file to an accessible online location to provide the requested URL.
 </current_work>
 
 <optional_next_step>
-Summarize the successful fix for the React rendering error and confirm overall application stability.
+Move the generated QR code HTML file () to an online accessible location and provide its URL to the user.
 </optional_next_step>
