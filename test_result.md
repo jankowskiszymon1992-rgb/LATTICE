@@ -141,6 +141,67 @@ user_problem_statement: "Użytkownik chce otrzymywać powiadomienia o zakupach z
         comment: "✅ KOMPLETNIE PRZETŁUMACZONE: Cała aplikacja została przetłumaczona na język polski. Zmiany w plikach: Layout.jsx (menu), Dashboard.jsx (zlecenia→projekty), Projects.jsx (wszystkie teksty zlecenia→projekty), MarketIntelligence.jsx ('Analiza Rynku'→'Inteligencja Rynkowa'), AIAnalyst.jsx ('AI Analityk'→'Analityk AI'), UniversalMail.jsx (nagłówek 'Poczta' + auto-refresh info). Większość komponentów była już po polsku (Clients, WorkHours, Employees, Finances, Reminders, Reports, AIAssistant, Calculators, Photos, VoiceReport). Wykonano produkcyjny build i restart frontend. Wymaga testów frontend aby zweryfikować wszystkie tłumaczenia."
 
 backend:
+  - task: "Package Tracking - Parse Email Functionality"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Zaimplementowano parser emaili dla przesyłek. Funkcja parse_email_for_package_info() rozpoznaje emaile od: Allegro (potwierdzenia zamówień), InPost (nadana, w drodze, GOTOWA DO ODBIORU w paczkomacie), DPD, DHL, UPS, Poczta Polska. Wyciąga: numer przesyłki, status, kod paczkomatu (dla InPost), link do śledzenia, numer zamówienia (dla Allegro). Wymaga testów backend."
+  
+  - task: "Package Tracking - Scan Emails Endpoint"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Zaimplementowano endpoint POST /api/packages/scan-emails?user_email={email}&mail_account_id={id}. Skanuje skrzynkę pocztową użytkownika (ostatnie 100 emaili), parsuje każdy email szukając informacji o przesyłkach, zapisuje do bazy tracked_packages, unika duplikatów (sprawdza tracking_number), aktualizuje status jeśli się zmienił, zwraca PackageTrackingResult z success, packages_found, packages[], errors[]. Wymaga testów backend."
+  
+  - task: "Package Tracking - Get Packages Endpoint"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Zaimplementowano endpoint GET /api/packages?user_email={email}&status={status}. Pobiera przesyłki użytkownika z bazy, filtruje po statusie (opcjonalnie), sortuje po updated_at (najnowsze pierwsze), zwraca {packages: [], count: N}. Wymaga testów backend."
+  
+  - task: "Package Tracking - Delete Package Endpoint"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Zaimplementowano endpoint DELETE /api/packages/{package_id}?user_email={email}. Usuwa przesyłkę z bazy danych, weryfikuje że należy do użytkownika, zwraca {message: 'Przesyłka usunięta pomyślnie'}. Wymaga testów backend."
+  
+  - task: "Package Tracking - Auto-Scan Scheduler"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Zaimplementowano automatyczne skanowanie emaili co 10 minut używając APScheduler. Funkcja auto_scan_packages() pobiera wszystkie konta pocztowe, dla każdego skanuje ostatnie 50 emaili, parsuje i zapisuje nowe przesyłki, aktualizuje statusy jeśli się zmieniły, loguje wszystkie operacje. Scheduler uruchamia się przy starcie aplikacji (@app.on_event('startup')). Widać w logach: 'Scheduler started - package scanning every 10 minutes'. Wymaga testów backend."
+
+backend:
   - task: "Backend API"
     implemented: true
     working: true
