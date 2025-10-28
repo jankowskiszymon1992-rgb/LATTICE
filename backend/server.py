@@ -4923,6 +4923,400 @@ async def get_email_attachment_endpoint(account_id: str, email_id: str, attachme
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ============= PACKAGE TRACKING MODELS =============
+
+class PackageStatus(str, Enum):
+    ORDER_PLACED = "order_placed"
+    PACKAGE_SENT = "package_sent"
+    IN_TRANSIT = "in_transit"
+    OUT_FOR_DELIVERY = "out_for_delivery"
+    READY_FOR_PICKUP = "ready_for_pickup"
+    DELIVERED = "delivered"
+    RETURNED = "returned"
+    UNKNOWN = "unknown"
+
+
+class TrackedPackage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_email: str
+    tracking_number: Optional[str] = None
+    carrier: str  # allegro, inpost, dpd, dhl, ups, pocztex, other
+    status: PackageStatus
+    status_description: str
+    parcel_locker_code: Optional[str] = None  # Dla InPost
+    tracking_url: Optional[str] = None
+    order_number: Optional[str] = None  # Dla Allegro
+    shop_name: Optional[str] = None  # Nazwa sklepu (Allegro, OLX, etc.)
+    notified: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PackageTrackingResult(BaseModel):
+    success: bool
+    packages_found: int
+    packages: List[TrackedPackage]
+    errors: List[str] = []
+
+
+# ============= PACKAGE TRACKING PARSER =============
+
+def parse_email_for_package_info(email_from: str, email_subject: str, email_body: str, email_html: str = "") -> Optional[dict]:
+    """
+    Parse email to extract package tracking information
+    """
+    email_from_lower = email_from.lower()
+    subject_lower = email_subject.lower()
+    body_lower = email_body.lower()
+    html_lower = email_html.lower() if email_html else ""
+    
+    # Combine text for searching
+    all_text = f"{email_subject} {email_body} {email_html}".lower()
+    
+    result = {
+        "carrier": "other",
+        "status": PackageStatus.UNKNOWN,
+        "status_description": "",
+        "tracking_number": None,
+        "parcel_locker_code": None,
+        "tracking_url": None,
+        "order_number": None,
+        "shop_name": None
+    }
+    
+    # ALLEGRO
+    if "allegro.pl" in email_from_lower or "allegro" in subject_lower:
+        result["carrier"] = "allegro"
+        result["shop_name"] = "Allegro"
+        
+        # Order confirmation
+        if any(word in all_text for word in ["zamówienie", "kupiłeś", "zakup", "potwierdzenie"]):
+            result["status"] = PackageStatus.ORDER_PLACED
+            result["status_description"] = "Zamówienie złożone na Allegro"
+            
+            # Extract order number
+            order_match = re.search(r'zamówienie[:\s#]*(\d+)', all_text)
+            if order_match:
+                result["order_number"] = order_match.group(1)
+        
+        # Package sent
+        if any(word in all_text for word in ["wysłano", "nadano", "w drodze"]):
+            result["status"] = PackageStatus.PACKAGE_SENT
+            result["status_description"] = "Przesyłka nadana - Allegro"
+    
+    # INPOST
+    if "inpost" in email_from_lower or "paczkomat" in all_text:
+        result["carrier"] = "inpost"
+        result["shop_name"] = "InPost"
+        
+        # Package sent
+        if any(word in all_text for word in ["nadano", "przesyłka została nadana"]):
+            result["status"] = PackageStatus.PACKAGE_SENT
+            result["status_description"] = "Paczka nadana"
+        
+        # In transit
+        if any(word in all_text for word in ["w drodze", "w trasie", "transport"]):
+            result["status"] = PackageStatus.IN_TRANSIT
+            result["status_description"] = "Paczka w drodze"
+        
+        # Ready for pickup - MOST IMPORTANT!
+        if any(word in all_text for word in ["gotowa do odbioru", "w paczkomacie", "czeka na ciebie", "odbiór"]):
+            result["status"] = PackageStatus.READY_FOR_PICKUP
+            result["status_description"] = "Paczka gotowa do odbioru w paczkomacie"
+        
+        # Delivered
+        if any(word in all_text for word in ["odebrano", "dostarczona", "pobrano"]):
+            result["status"] = PackageStatus.DELIVERED
+            result["status_description"] = "Paczka odebrana"
+        
+        # Extract parcel locker code
+        locker_match = re.search(r'([A-Z]{3}\d{2,5}[A-Z]?)', all_text.upper())
+        if locker_match:
+            result["parcel_locker_code"] = locker_match.group(1)
+        
+        # Extract tracking number
+        tracking_match = re.search(r'(\d{24})', all_text)
+        if tracking_match:
+            result["tracking_number"] = tracking_match.group(1)
+            result["tracking_url"] = f"https://inpost.pl/sledzenie-przesylek?number={result['tracking_number']}"
+    
+    # DPD
+    if "dpd" in email_from_lower or "dpd" in all_text:
+        result["carrier"] = "dpd"
+        result["shop_name"] = "DPD"
+        
+        if any(word in all_text for word in ["w drodze", "doręczenie"]):
+            result["status"] = PackageStatus.IN_TRANSIT
+            result["status_description"] = "Paczka w drodze - DPD"
+        
+        if any(word in all_text for word in ["dostarczona", "doręczono"]):
+            result["status"] = PackageStatus.DELIVERED
+            result["status_description"] = "Paczka dostarczona - DPD"
+        
+        # Extract tracking number
+        tracking_match = re.search(r'(\d{14})', all_text)
+        if tracking_match:
+            result["tracking_number"] = tracking_match.group(1)
+            result["tracking_url"] = f"https://tracktrace.dpd.com.pl/parcelDetails?p1={result['tracking_number']}"
+    
+    # DHL
+    if "dhl" in email_from_lower or "dhl" in all_text:
+        result["carrier"] = "dhl"
+        result["shop_name"] = "DHL"
+        
+        if any(word in all_text for word in ["w drodze", "w transporcie"]):
+            result["status"] = PackageStatus.IN_TRANSIT
+            result["status_description"] = "Paczka w drodze - DHL"
+        
+        if any(word in all_text for word in ["dostarczona", "doręczono"]):
+            result["status"] = PackageStatus.DELIVERED
+            result["status_description"] = "Paczka dostarczona - DHL"
+        
+        # Extract tracking number
+        tracking_match = re.search(r'(\d{10,11})', all_text)
+        if tracking_match:
+            result["tracking_number"] = tracking_match.group(1)
+            result["tracking_url"] = f"https://www.dhl.com/pl-pl/home/tracking.html?tracking-id={result['tracking_number']}"
+    
+    # UPS
+    if "ups" in email_from_lower or "ups" in all_text:
+        result["carrier"] = "ups"
+        result["shop_name"] = "UPS"
+        
+        if any(word in all_text for word in ["w drodze", "w transporcie"]):
+            result["status"] = PackageStatus.IN_TRANSIT
+            result["status_description"] = "Paczka w drodze - UPS"
+        
+        if any(word in all_text for word in ["dostarczona", "doręczono"]):
+            result["status"] = PackageStatus.DELIVERED
+            result["status_description"] = "Paczka dostarczona - UPS"
+        
+        # Extract tracking number
+        tracking_match = re.search(r'(1Z[A-Z0-9]{16})', all_text.upper())
+        if tracking_match:
+            result["tracking_number"] = tracking_match.group(1)
+            result["tracking_url"] = f"https://www.ups.com/track?loc=pl_PL&tracknum={result['tracking_number']}"
+    
+    # POCZTEX / POCZTA POLSKA
+    if "pocztex" in email_from_lower or "poczta polska" in all_text or "pocztex" in all_text:
+        result["carrier"] = "pocztex"
+        result["shop_name"] = "Poczta Polska"
+        
+        if any(word in all_text for word in ["w drodze", "w transporcie"]):
+            result["status"] = PackageStatus.IN_TRANSIT
+            result["status_description"] = "Paczka w drodze - Poczta Polska"
+        
+        if any(word in all_text for word in ["dostarczona", "doręczono", "odebrana"]):
+            result["status"] = PackageStatus.DELIVERED
+            result["status_description"] = "Paczka dostarczona - Poczta Polska"
+        
+        # Extract tracking number
+        tracking_match = re.search(r'([A-Z]{2}\d{9}PL)', all_text.upper())
+        if tracking_match:
+            result["tracking_number"] = tracking_match.group(1)
+            result["tracking_url"] = f"https://emonitoring.poczta-polska.pl/?numer={result['tracking_number']}"
+    
+    # Only return if we found meaningful info
+    if result["status"] != PackageStatus.UNKNOWN or result["tracking_number"]:
+        return result
+    
+    return None
+
+
+# ============= PACKAGE TRACKING ENDPOINTS =============
+
+@api_router.post("/packages/scan-emails", response_model=PackageTrackingResult)
+async def scan_emails_for_packages(user_email: str, mail_account_id: str):
+    """
+    Scan user's emails for package tracking information
+    """
+    try:
+        errors = []
+        packages_found = []
+        
+        # Get mail account
+        mail_account = await db.mail_accounts.find_one({"id": mail_account_id, "user_email": user_email})
+        if not mail_account:
+            raise HTTPException(status_code=404, detail="Konto pocztowe nie znalezione")
+        
+        # Get password from env
+        password_key = f"{mail_account['provider'].upper()}_PASSWORD"
+        password = os.environ.get(password_key)
+        
+        if not password:
+            raise HTTPException(status_code=400, detail=f"Brak hasła dla {mail_account['provider']}")
+        
+        # Fetch recent emails (last 30 days)
+        try:
+            emails = email_service.fetch_emails(
+                email=mail_account['email'],
+                password=password,
+                imap_server=mail_account['imap_server'],
+                imap_port=mail_account['imap_port'],
+                folder='INBOX',
+                limit=100
+            )
+            
+            # Parse each email
+            for email_data in emails:
+                try:
+                    package_info = parse_email_for_package_info(
+                        email_from=email_data.get('from', ''),
+                        email_subject=email_data.get('subject', ''),
+                        email_body=email_data.get('body', ''),
+                        email_html=email_data.get('html', '')
+                    )
+                    
+                    if package_info:
+                        # Check if package already exists
+                        existing = None
+                        if package_info['tracking_number']:
+                            existing = await db.tracked_packages.find_one({
+                                "user_email": user_email,
+                                "tracking_number": package_info['tracking_number']
+                            })
+                        
+                        if not existing:
+                            # Create new package
+                            package = TrackedPackage(
+                                user_email=user_email,
+                                tracking_number=package_info['tracking_number'],
+                                carrier=package_info['carrier'],
+                                status=package_info['status'],
+                                status_description=package_info['status_description'],
+                                parcel_locker_code=package_info['parcel_locker_code'],
+                                tracking_url=package_info['tracking_url'],
+                                order_number=package_info['order_number'],
+                                shop_name=package_info['shop_name']
+                            )
+                            
+                            package_dict = package.model_dump()
+                            package_dict['created_at'] = package_dict['created_at'].isoformat()
+                            package_dict['updated_at'] = package_dict['updated_at'].isoformat()
+                            
+                            await db.tracked_packages.insert_one(package_dict)
+                            packages_found.append(package)
+                        else:
+                            # Update existing package if status changed
+                            if existing['status'] != package_info['status'].value:
+                                await db.tracked_packages.update_one(
+                                    {"id": existing['id']},
+                                    {
+                                        "$set": {
+                                            "status": package_info['status'].value,
+                                            "status_description": package_info['status_description'],
+                                            "parcel_locker_code": package_info['parcel_locker_code'],
+                                            "updated_at": datetime.now(timezone.utc).isoformat(),
+                                            "notified": False  # Reset notification flag
+                                        }
+                                    }
+                                )
+                
+                except Exception as e:
+                    errors.append(f"Error parsing email: {str(e)}")
+                    continue
+        
+        except Exception as e:
+            errors.append(f"Error fetching emails: {str(e)}")
+        
+        return PackageTrackingResult(
+            success=len(errors) == 0,
+            packages_found=len(packages_found),
+            packages=packages_found,
+            errors=errors
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error scanning emails for packages: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.get("/packages")
+async def get_tracked_packages(user_email: str, status: Optional[str] = None):
+    """
+    Get user's tracked packages
+    """
+    try:
+        query = {"user_email": user_email}
+        if status:
+            query["status"] = status
+        
+        packages = await db.tracked_packages.find(query, {"_id": 0}).sort("updated_at", -1).to_list(1000)
+        
+        return {
+            "packages": [deserialize_doc(pkg) for pkg in packages],
+            "count": len(packages)
+        }
+    
+    except Exception as e:
+        logger.error(f"Error getting packages: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.get("/packages/pending-notifications")
+async def get_pending_package_notifications(user_email: str):
+    """
+    Get packages that need notification (ready for pickup, delivered, etc.)
+    """
+    try:
+        # Get packages that haven't been notified and are in important status
+        important_statuses = [
+            PackageStatus.READY_FOR_PICKUP.value,
+            PackageStatus.OUT_FOR_DELIVERY.value,
+            PackageStatus.DELIVERED.value
+        ]
+        
+        packages = await db.tracked_packages.find({
+            "user_email": user_email,
+            "notified": False,
+            "status": {"$in": important_statuses}
+        }, {"_id": 0}).to_list(100)
+        
+        # Mark as notified
+        if packages:
+            package_ids = [pkg['id'] for pkg in packages]
+            await db.tracked_packages.update_many(
+                {"id": {"$in": package_ids}},
+                {"$set": {"notified": True}}
+            )
+        
+        return {
+            "notifications": [deserialize_doc(pkg) for pkg in packages],
+            "count": len(packages)
+        }
+    
+    except Exception as e:
+        logger.error(f"Error getting pending notifications: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@api_router.delete("/packages/{package_id}")
+async def delete_tracked_package(package_id: str, user_email: str):
+    """
+    Delete a tracked package
+    """
+    try:
+        result = await db.tracked_packages.delete_one({
+            "id": package_id,
+            "user_email": user_email
+        })
+        
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Przesyłka nie znaleziona")
+        
+        return {"message": "Przesyłka usunięta pomyślnie"}
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error deleting package: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
