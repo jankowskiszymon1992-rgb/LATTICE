@@ -197,6 +197,13 @@ const Clients = () => {
             <Camera className="h-4 w-4 mr-2" />
             Skanuj QR
           </Button>
+          <Button 
+            onClick={() => setShowCardScanner(true)}
+            className="bg-green-600 hover:bg-green-700"
+          >
+            <CreditCard className="h-4 w-4 mr-2" />
+            Zrób zdjęcie wizytówki
+          </Button>
           <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
             <DialogTrigger asChild>
               <Button className="bg-yellow-500 hover:bg-yellow-600" data-testid="add-client-btn">
