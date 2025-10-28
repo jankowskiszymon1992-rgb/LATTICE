@@ -399,6 +399,14 @@ const Clients = () => {
         onScan={handleQRScan}
         title="Skanuj wizytówkę klienta"
       />
+
+      {/* Card Scanner (OCR) */}
+      <CardScanner
+        isOpen={showCardScanner}
+        onClose={() => setShowCardScanner(false)}
+        onScan={handleCardScan}
+        title="Zrób zdjęcie wizytówki"
+      />
     </div>
   );
 };
