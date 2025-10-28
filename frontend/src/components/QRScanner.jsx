@@ -24,7 +24,10 @@ const QRScanner = ({ isOpen, onClose, onScan, title = "Skanuj QR Kod" }) => {
           { 
             fps: 10,
             qrbox: { width: 250, height: 250 },
-            aspectRatio: 1.0
+            aspectRatio: 1.0,
+            showTorchButtonIfSupported: true,
+            rememberLastUsedCamera: true,
+            formatsToSupport: [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 ]
           },
           false
         );
@@ -37,7 +40,8 @@ const QRScanner = ({ isOpen, onClose, onScan, title = "Skanuj QR Kod" }) => {
             onClose();
           },
           (errorMessage) => {
-            // Ignore continuous scanning errors
+            // Ignoruj ciągłe błędy skanowania (normalne podczas szukania QR)
+            // Nie pokazuj użytkownikowi
           }
         );
 
