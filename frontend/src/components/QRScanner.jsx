@@ -75,12 +75,13 @@ const QRScanner = ({ isOpen, onClose, onScan, title = "Skanuj QR Kod" }) => {
         </DialogHeader>
         <div className="space-y-4">
           <div id="qr-reader" className="w-full"></div>
-          <div className="text-sm text-gray-600 text-center">
-            📷 Skieruj kamerę na kod QR
+          <div className="text-sm text-gray-600 text-center space-y-2">
+            <p>📷 Skieruj kamerę na kod QR</p>
+            <p className="text-xs text-gray-500">Jeśli widzisz błędy - to normalne, skaner szuka kodu</p>
           </div>
           <Button onClick={handleClose} variant="outline" className="w-full">
             <X className="h-4 w-4 mr-2" />
-            Anuluj
+            Zamknij
           </Button>
         </div>
       </DialogContent>
