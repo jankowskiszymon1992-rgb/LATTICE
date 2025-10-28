@@ -1,111 +1,60 @@
 <analysis>
-The AI engineer successfully enhanced the Elektron application through several iterations. Initial work focused on fixing AI chat history, improving Market Intelligence (adding products, scraping), and overhauling email functionality to a universal IMAP/SMTP system. Subsequent tasks included a full Polish translation, logical menu reordering, and implementing auto-loading/refresh for the Universal Mail client.
-
-Key feature additions involved a Notetaking system, a Time Center (clock, timer, stopwatch, alarm with push notifications), a Notifications Center with a webhook endpoint, and comprehensive email attachment handling (preview, download, print). The engineer also implemented product search in both AI Analyst and Market Intelligence. Further enhancements included a QR code scanner for client data, basic geolocation for projects, a simple CSS-based dashboard chart, voice dictation in the Notetaking app, and a public project sharing link. Debugging involved fixing React rendering errors, build failures, and refining UI interactions. The latest work involved generating QR codes for user data and addressing a misunderstanding about 40 PDF files (which was 40 emails).
+The AI engineer successfully addressed several user requests. Initially, the generated QR code HTML file () was located and made publicly accessible, providing the user with a direct download link. Next, the engineer investigated a persistent weather forecast location prompt, identifying it as a browser extension, not part of the Elektron application, and provided instructions for the user to resolve it. Subsequently, the user requested Allegro purchase notifications. The engineer proposed an Intelligent Email Parser solution over direct Allegro API integration, leveraging existing Universal Mail functionality and  for automated scanning. The backend for this system (models, API endpoints, scheduler) was implemented in ,  installed, and  refactored on the frontend. Backend testing confirmed core functionality, with the next step being frontend testing.
 </analysis>
 
 <product_requirements>
 The Elektron application aims to be a comprehensive business tool. Initial core features included client/project management, work hour tracking, and PWA capabilities. Recent requirements expanded this to:
-- **Personal AI Assistant & AI Analyst:** Core chat/voice, market data analysis, reports, recommendations, with chat history and sessions.
-- **Employee & Financial Systems:** Management, earnings, OCR for invoices, categorized summaries, reminders.
-- **Market Intelligence:** Web scraping for price monitoring, sales trend analysis, USD exchange rate tracking.
-- **Universal Email Client:** IMAP/SMTP support for multiple providers (WP.pl, Gmail) for reading, sending, attachments, folder management, auto-loading, and auto-refresh.
-- **Notetaking System:** A simple in-app notepad for quick saving.
-- **Time Management:** A Centrum Czasu including live clock, timer, stopwatch, and alarm with push notifications.
-- **Centralized Notifications:** A Centrum Powiadomień with a webhook endpoint to collect internal and external alerts.
-- **File Management:** A Moje Pliki system allowing saving attachments from emails to categorized folders (Email, AI, Roboty, Inne), with in-app preview, download, and delete options, and simultaneous local download.
-- **Enhanced UI/UX:** Full Polish translation, logical menu grouping, product search in AI Analyst and Market Intelligence.
-- **Client & Project Features:** QR code scanner for adding client data, business card OCR, basic project geolocation, simple dashboard charts, voice dictation in notes, and public project sharing links.
+- **Personal AI Assistant & AI Analyst**: Core chat/voice, market data analysis, reports, recommendations, with chat history and sessions, and product search.
+- **Universal Email Client**: IMAP/SMTP support for multiple providers for reading, sending, attachments (preview, download, print), folder management, auto-loading, and auto-refresh.
+- **Notetaking System**: A simple in-app notepad for quick saving, with voice dictation.
+- **Time Management (Centrum Czasu)**: Including live clock, timer, stopwatch, and alarm with push notifications.
+- **Centralized Notifications (Centrum Powiadomień)**: A webhook endpoint to collect internal and external alerts.
+- **File Management (Moje Pliki)**: Allowing saving attachments from emails to categorized folders, with in-app preview, download, and delete options.
+- **Client & Project Features**: QR code scanner for adding client data, business card OCR, basic project geolocation, simple dashboard charts, and public project sharing links.
+- **Allegro Purchase Notifications (New)**: Receiving in-app and push notifications for Allegro purchase statuses (e.g., parcel locker arrival) via email parsing.
 </product_requirements>
 
 <key_technical_concepts>
-- **Backend:** FastAPI (Python), MongoDB (Motor driver),  (LLMs), OpenAI Whisper API, , , .
-- **Frontend:** React 18, React Router, Axios, Tailwind CSS, Shadcn/UI (Radix UI), PWA (Service Worker), ,  (for OCR), ,  (for mapping).
-- **Architecture:** Monorepo (React + FastAPI) for Elektron.
-- **External Services:** OpenStreetMap Nominatim API (for reverse geocoding).
+- **Backend**: FastAPI (Python), MongoDB (Motor driver),  (LLMs), , , ,  (for scheduling email scans).
+- **Frontend**: React 18, React Router, Axios, Tailwind CSS, Shadcn/UI (Radix UI), PWA (Service Worker), , .
+- **Architecture**: Monorepo (React + FastAPI).
+- **External Services**: OpenStreetMap Nominatim API.
 </key_technical_concepts>
 
 <code_architecture>
 The application uses a monorepo approach with FastAPI (Python) for the backend, React for the frontend, and MongoDB as the database.
 
 
-
 -   ****: Core FastAPI backend.
     -   **Summary**: Manages all API endpoints.
-    -   **Changes**: Added models and CRUD endpoints for Notes, Notifications, Alarms, and Saved Files. Added endpoint for email attachment downloads.
--   ****: Contains universal IMAP/SMTP logic.
-    -   **Summary**: Handles email fetching, sending, and now attachment handling.
-    -   **Changes**: Implemented  function for specific email attachments.
--   ****: Main React router.
-    -   **Summary**: Defines frontend routes.
-    -   **Changes**: Added routes for , , , , and .
--   ****: Centralized API service.
-    -   **Summary**: Encapsulates Axios API calls.
-    -   **Changes**: No new explicit changes, but used extensively for new features.
--   ****: Global layout and navigation.
-    -   **Summary**: Renders the main navigation menu.
-    -   **Changes**: Reordered menu items logically into sections (BIZNES, ZARZĄDZANIE, KOMUNIKACJA, AI I ANALITYKA, NARZĘDZIA). Added new menu items for Notes, Centrum Czasu, Powiadomienia, and Moje Pliki.
--   ****: **(NEW FILE)**
-    -   **Summary**: React component for scanning QR codes using .
-    -   **Changes**: Created to handle QR code scanning logic. Updated with Polish error messages and improved error handling.
--   ****: **(NEW FILE)**
-    -   **Summary**: React component for scanning business cards using OCR (Tesseract.js).
-    -   **Changes**: Created to capture images and perform OCR to extract client data. Updated with improved parsing and Polish UI.
--   ****: AI Assistant page.
-    -   **Summary**: UI for AI Assistant chat and history.
-    -   **Changes**: Ensured all UI texts are in Polish.
--   ****: AI Analyst page.
-    -   **Summary**: AI-driven market analysis and chat.
-    -   **Changes**: Added a search input and filtering logic for products in both the comparison table and trend analysis sections. Ensured all UI texts are in Polish.
--   ****: Clients management page.
-    -   **Summary**: UI for adding, editing, and viewing clients.
-    -   **Changes**: Integrated Skanuj QR button with  and Zrób zdjęcie wizytówki button with  for client data input. Fixed UI dialog closing issues during integration.
--   ****: Dashboard page.
-    -   **Summary**: Displays key metrics.
-    -   **Changes**: Ensured all UI texts are in Polish (e.g., zlecenia to projekty). Added a simple CSS-only bar chart for projects.
--   ****: Market Intelligence dashboard.
-    -   **Summary**: Displays scraped data, USD rates, analysis.
-    -   **Changes**: Added a search input field and filtering logic for monitored products. Ensured all UI texts are in Polish. Renamed Analiza Rynku to Inteligencja Rynkowa.
--   ****: **(NEW FILE)**
-    -   **Summary**: New React component for simple notetaking.
-    -   **Changes**: Implemented CRUD UI for notes. Integrated voice dictation functionality with a microphone button in the note creation/editing form.
--   ****: Projects management page.
-    -   **Summary**: UI for project details.
-    -   **Changes**: Ensured all UI texts are in Polish. Added basic geolocation fields (, , ) with a Pobierz lokalizację button that performs reverse geocoding to display the address. Added a Udostępnij (Share) button to copy a public project link.
--   ****: **(NEW FILE)**
-    -   **Summary**: New React component for time management.
-    -   **Changes**: Implemented UI for a live clock, timer, stopwatch, and alarm. Fixed alarm functionality by requesting notification permissions, improving alarm sound, increasing check frequency, and adding a Testuj Budzik button.
--   ****: **(NEW FILE)**
-    -   **Summary**: New React component for a centralized notification center.
-    -   **Changes**: Displays a webhook endpoint example and a list of notifications (initially empty).
--   ****: Universal email client.
-    -   **Summary**: New React component for universal email client.
-    -   **Changes**: Implemented localStorage for selected account/folder, auto-loading of inbox on tab open, and auto-refresh every 60 seconds. Fixed React rendering errors. Added display of attachment count in email list. Implemented attachment list in email detail modal with Podgląd (PDF viewer), Pobierz, and Drukuj buttons. Added dialog for saving attachments to Moje Pliki with category selection.
--   ****: **(NEW FILE)**
-    -   **Summary**: New React component for managing saved files.
-    -   **Changes**: Created to display a list of files saved from emails, AI, Roboty, or other sources, with options for preview, re-download, and deletion.
--   ****: **(NEW FILE)**
-    -   **Summary**: New React component for public view of a project.
-    -   **Changes**: Created to display read-only project details (status, location, dates, description, notes) to external clients via a shareable link.
+    -   **Changes**: Added Pydantic models for  and  (for configuring accounts for parsing). Implemented new API endpoints (, ) for CRUD operations related to package tracking and email account management. Integrated and initialized  to run periodic background tasks for email parsing. A duplicate  decorator was identified and removed to prevent issues.
+-   ****: Python dependencies for the backend.
+    -   **Summary**: Lists all required Python packages.
+    -   **Changes**:  and  were added and installed to support the scheduled email parsing functionality.
+-   ****: Centralized notification center.
+    -   **Summary**: UI for displaying and managing various notifications.
+    -   **Changes**: The entire file was rewritten to accommodate the new Allegro package notification feature. It now displays a list of package notifications, likely with statuses and potentially filtering options.
+-   ****:
+    -   **Summary**: A temporary HTML file containing generated QR codes (JSON, phone number, vCard) for user 'Szymon Jankowski' and 'Elektron' company data.
+    -   **Changes**: This file was located in the  directory and successfully copied to a publicly accessible location, and its URL was provided to the user.
 </code_architecture>
 
 <pending_tasks>
-- **Fix n8n Integration**: Resolve external access issues for n8n for email automation.
-- **Personal AI Agent (Advanced Features)**: Implement automated payroll calculation and smart purchasing.
-- **Voice Assistant (for Employees)**: Integrate voice input for reporting employee work hours, parsing names, hours, and dates, and calculating earnings.
-- **Market Intelligence Product Management UI**: Fully implement the frontend UI for *editing* and *deleting* products from the monitored list (only adding was addressed from the frontend, delete via backend).
-- **Automatyczne Backupy do Google Drive**: Implement automatic database backups to Google Drive.
-- **Dwustopniowa Weryfikacja (2FA)**: Implement Two-Factor Authentication using Google Authenticator.
+-   **Fix n8n Integration**: Resolve external access issues for n8n for email automation.
+-   **Personal AI Agent (Advanced Features)**: Implement automated payroll calculation and smart purchasing.
+-   **Voice Assistant (for Employees)**: Integrate voice input for reporting employee work hours, parsing names, hours, and dates, and calculating earnings.
+-   **Market Intelligence Product Management UI**: Fully implement the frontend UI for *editing* and *deleting* products from the monitored list.
+-   **Automatyczne Backupy do Google Drive**: Implement automatic database backups to Google Drive.
+-   **Dwustopniowa Weryfikacja (2FA)**: Implement Two-Factor Authentication using Google Authenticator.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary, the AI engineer successfully implemented several user requests for the Elektron application:
-1.  **Fixed remaining English strings**: All UI texts in  and  were translated to Polish, and a misleading error message in  was localized.
-2.  **Generated QR codes**: Based on user-provided personal and company data (Szymon Jankowski, Elektron, address, NIP, email, phone number), the AI engineer generated three versions of QR codes (JSON, phone number, vCard) and provided them in an HTML file () accessible in the  directory.
-
-The last user message was potrzebuje url allegro, which the AI engineer interpreted as a request for the *online accessible URL* for the recently generated QR code HTML file. The engineer was in the process of moving this file to an accessible online location to provide the requested URL.
+Immediately before this summary, the AI engineer was focused on implementing the Allegro Purchase Notification system. This involved:
+1.  **Backend Implementation**: New Pydantic models for  and  were added to . Corresponding API endpoints were created for managing these entities.  was integrated into  and configured to run periodic tasks for scanning user emails for shipping updates from various carriers (Allegro, InPost, DPD, etc.). The necessary Python packages (, ) were added to  and installed. A duplicate shutdown event handler was also removed from .
+2.  **Frontend Refactoring**: The  file was completely rewritten to provide the user interface for displaying and managing these new package notifications.
+3.  **Backend Testing**: The backend implementation was tested using the  agent. The tests confirmed that 5 out of 6 backend functionalities were working as expected. The single failing test was due to no email accounts being configured yet, which is an expected scenario before user interaction. The backend is deemed functional for the new feature.
 </current_work>
 
 <optional_next_step>
-Move the generated QR code HTML file () to an online accessible location and provide its URL to the user.
+Initiate automated frontend testing for the newly implemented Allegro purchase notification system to verify UI/UX and end-to-end functionality. The previous engineer's last action was: Teraz zapytam użytkownika czy ma testować frontend:
 </optional_next_step>

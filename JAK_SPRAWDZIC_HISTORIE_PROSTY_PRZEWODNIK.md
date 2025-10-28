@@ -23,7 +23,7 @@
 
 6. **Wejdź na aplikację:**
    ```
-   https://smartbiz-hub-9.preview.emergentagent.com
+   https://smart-notifier-2.preview.emergentagent.com
    ```
 
 ---
