@@ -115,28 +115,40 @@ const CardScanner = ({ isOpen, onClose, onScan, title = "Skanuj Wizytówkę" }) 
       notes: text
     };
 
-    // Extract phone (various formats)
-    const phoneRegex = /(\+?\d{1,3}[-.\s]?)?(\(?\d{2,3}\)?[-.\s]?)?\d{3}[-.\s]?\d{3}[-.\s]?\d{3}/g;
+    console.log('📋 Linie tekstu:', lines);
+
+    // Extract phone (PL formats: +48, 48, 0048, space/dash separated)
+    const phoneRegex = /(\+?48|0048)?\s*\(?\d{2,3}\)?\s*\d{3}[-\s]?\d{2,3}[-\s]?\d{2,3}|\d{9}/g;
     const phones = text.match(phoneRegex);
     if (phones && phones.length > 0) {
-      data.phone = phones[0].replace(/\s/g, '');
+      data.phone = phones[0].replace(/[\s\-\(\)]/g, '');
+      console.log('📞 Phone found:', data.phone);
     }
 
     // Extract email
-    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi;
     const emails = text.match(emailRegex);
     if (emails && emails.length > 0) {
       data.email = emails[0].toLowerCase();
+      console.log('📧 Email found:', data.email);
     }
 
-    // Extract name (usually first non-empty line or line with capital letters)
-    const nameRegex = /^[A-ZŁŚĆŻŹ][a-złśćżź]+\s+[A-ZŁŚĆŻŹ][a-złśćżź]+/m;
-    const nameMatch = text.match(nameRegex);
-    if (nameMatch) {
-      data.name = nameMatch[0];
-    } else if (lines.length > 0) {
-      // Fallback: first line
+    // Extract name (first line with capital letters, or line with both first and last name)
+    for (let line of lines) {
+      if (line.length > 3 && line.length < 50) {
+        // Check if line has capital letter and space (name format)
+        if (/^[A-ZŁŚĆŻŹ][a-złśćżźąęó]+\s+[A-ZŁŚĆŻŹ][a-złśćżźąęó]+/i.test(line)) {
+          data.name = line;
+          console.log('📛 Name found:', data.name);
+          break;
+        }
+      }
+    }
+
+    // Fallback for name: first meaningful line
+    if (!data.name && lines.length > 0) {
       data.name = lines[0];
+      console.log('📛 Name (fallback):', data.name);
     }
 
     return data;
