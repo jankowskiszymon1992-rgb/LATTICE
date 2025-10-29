@@ -217,18 +217,45 @@ def fetch_emails(email_address: str, password: str, imap_server: str, imap_port:
                                         })
                                 elif content_type == "text/plain" and not body:
                                     try:
-                                        body = part.get_payload(decode=True).decode()
-                                    except:
+                                        payload = part.get_payload(decode=True)
+                                        # Try multiple encodings
+                                        for encoding in ['utf-8', 'latin-1', 'iso-8859-1', 'windows-1252']:
+                                            try:
+                                                body = payload.decode(encoding)
+                                                break
+                                            except:
+                                                continue
+                                        if not body:
+                                            body = payload.decode('utf-8', errors='replace')
+                                    except Exception as e:
                                         body = str(part.get_payload())
                                 elif content_type == "text/html":
                                     try:
-                                        body_html = part.get_payload(decode=True).decode()
-                                    except:
+                                        payload = part.get_payload(decode=True)
+                                        # Try multiple encodings
+                                        for encoding in ['utf-8', 'latin-1', 'iso-8859-1', 'windows-1252']:
+                                            try:
+                                                body_html = payload.decode(encoding)
+                                                break
+                                            except:
+                                                continue
+                                        if not body_html:
+                                            body_html = payload.decode('utf-8', errors='replace')
+                                    except Exception as e:
                                         body_html = str(part.get_payload())
                         else:
                             try:
-                                body = msg.get_payload(decode=True).decode()
-                            except:
+                                payload = msg.get_payload(decode=True)
+                                # Try multiple encodings
+                                for encoding in ['utf-8', 'latin-1', 'iso-8859-1', 'windows-1252']:
+                                    try:
+                                        body = payload.decode(encoding)
+                                        break
+                                    except:
+                                        continue
+                                if not body:
+                                    body = payload.decode('utf-8', errors='replace')
+                            except Exception as e:
                                 body = str(msg.get_payload())
                         
                         # Jeśli nie ma plain text, konwertuj HTML
