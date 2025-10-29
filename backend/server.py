@@ -5334,23 +5334,22 @@ async def auto_scan_packages():
     try:
         logger.info("Auto-scanning emails for package tracking...")
         
-        # Get all mail accounts
-        mail_accounts = await db.mail_accounts.find({}).to_list(1000)
+        # Get all email accounts
+        mail_accounts = await db.email_accounts.find({}).to_list(1000)
         
         for account in mail_accounts:
             try:
-                user_email = account.get('user_email')
+                account_email = account.get('email')
                 account_id = account.get('id')
                 
-                if not user_email or not account_id:
+                if not account_email or not account_id:
                     continue
                 
-                # Get password
-                password_key = f"{account['provider'].upper()}_PASSWORD"
-                password = os.environ.get(password_key)
+                # Get password from account
+                password = account.get('password')
                 
                 if not password:
-                    logger.warning(f"No password for {account['provider']}")
+                    logger.warning(f"No password for {account_email}")
                     continue
                 
                 # Fetch emails
