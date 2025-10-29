@@ -5137,17 +5137,16 @@ async def scan_emails_for_packages(user_email: str, mail_account_id: str):
         errors = []
         packages_found = []
         
-        # Get mail account
-        mail_account = await db.mail_accounts.find_one({"id": mail_account_id, "user_email": user_email})
+        # Get mail account from email_accounts collection
+        mail_account = await db.email_accounts.find_one({"id": mail_account_id})
         if not mail_account:
             raise HTTPException(status_code=404, detail="Konto pocztowe nie znalezione")
         
-        # Get password from env
-        password_key = f"{mail_account['provider'].upper()}_PASSWORD"
-        password = os.environ.get(password_key)
+        # Get password from the account document
+        password = mail_account.get('password')
         
         if not password:
-            raise HTTPException(status_code=400, detail=f"Brak hasła dla {mail_account['provider']}")
+            raise HTTPException(status_code=400, detail="Brak hasła dla konta pocztowego")
         
         # Fetch recent emails (last 30 days)
         try:
