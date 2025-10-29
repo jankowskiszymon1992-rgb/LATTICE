@@ -5151,7 +5151,7 @@ async def scan_emails_for_packages(user_email: str, mail_account_id: str):
         # Fetch recent emails (last 30 days)
         try:
             emails = email_service.fetch_emails(
-                email=mail_account['email'],
+                email_address=mail_account['email'],
                 password=password,
                 imap_server=mail_account['imap_server'],
                 imap_port=mail_account['imap_port'],
