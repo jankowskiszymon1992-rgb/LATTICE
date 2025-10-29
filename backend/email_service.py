@@ -190,12 +190,28 @@ def fetch_emails(email_address: str, password: str, imap_server: str, imap_port:
                         # Dekoduj subject
                         subject = decode_header(msg['Subject'])[0][0]
                         if isinstance(subject, bytes):
-                            subject = subject.decode()
+                            # Try multiple encodings
+                            for encoding in ['utf-8', 'latin-1', 'iso-8859-1', 'windows-1252']:
+                                try:
+                                    subject = subject.decode(encoding)
+                                    break
+                                except:
+                                    continue
+                            if isinstance(subject, bytes):
+                                subject = subject.decode('utf-8', errors='replace')
                         
                         # Dekoduj from
                         from_header = decode_header(msg['From'])[0][0]
                         if isinstance(from_header, bytes):
-                            from_header = from_header.decode()
+                            # Try multiple encodings
+                            for encoding in ['utf-8', 'latin-1', 'iso-8859-1', 'windows-1252']:
+                                try:
+                                    from_header = from_header.decode(encoding)
+                                    break
+                                except:
+                                    continue
+                            if isinstance(from_header, bytes):
+                                from_header = from_header.decode('utf-8', errors='replace')
                         
                         # Pobierz treść
                         body = ""
