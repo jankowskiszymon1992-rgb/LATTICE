@@ -5354,7 +5354,7 @@ async def auto_scan_packages():
                 
                 # Fetch emails
                 emails = email_service.fetch_emails(
-                    email=account['email'],
+                    email_address=account['email'],
                     password=password,
                     imap_server=account['imap_server'],
                     imap_port=account['imap_port'],
