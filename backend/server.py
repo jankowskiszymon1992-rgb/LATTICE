@@ -5373,18 +5373,18 @@ async def auto_scan_packages():
                         )
                         
                         if package_info:
-                            # Check if exists
+                            # Check if exists (use account email as user identifier)
                             existing = None
                             if package_info['tracking_number']:
                                 existing = await db.tracked_packages.find_one({
-                                    "user_email": user_email,
+                                    "user_email": account_email,
                                     "tracking_number": package_info['tracking_number']
                                 })
                             
                             if not existing:
                                 # Create new
                                 package = TrackedPackage(
-                                    user_email=user_email,
+                                    user_email=account_email,
                                     tracking_number=package_info['tracking_number'],
                                     carrier=package_info['carrier'],
                                     status=package_info['status'],
