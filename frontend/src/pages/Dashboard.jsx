@@ -60,25 +60,25 @@ const Dashboard = () => {
   ];
 
   if (loading) {
-    return <div className="text-center py-12">Ładowanie...</div>;
+    return <div className="text-center py-12 text-muted-foreground">Ładowanie...</div>;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900">Dashboard</h2>
-        <p className="text-gray-600 mt-1">Przegląd Twojej działalności</p>
+        <h2 className="text-3xl font-bold text-gold-gradient">Dashboard</h2>
+        <p className="text-muted-foreground mt-1">Przegląd Twojej działalności</p>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((stat, index) => (
-          <Card key={index} className="hover:shadow-lg transition-shadow">
+          <Card key={index} className="card-premium">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-2">{stat.value}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{stat.value}</p>
                 </div>
                 <div className={`p-3 rounded-full ${stat.bgColor}`}>
                   <stat.icon className={`h-6 w-6 ${stat.color}`} />
@@ -90,53 +90,56 @@ const Dashboard = () => {
       </div>
 
       {/* Work Hours This Month */}
-      <Card>
+      <Card className="card-premium">
         <CardHeader>
-          <CardTitle>Godziny pracy w tym miesiącu</CardTitle>
+          <CardTitle className="text-foreground">Godziny pracy w tym miesiącu</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-baseline space-x-2">
-            <span className="text-4xl font-bold text-gray-900">{stats.total_hours_month}</span>
-            <span className="text-xl text-gray-600">godzin</span>
+            <span className="text-4xl font-bold text-gold-gradient">{stats.total_hours_month}</span>
+            <span className="text-xl text-muted-foreground">godzin</span>
           </div>
         </CardContent>
       </Card>
 
       {/* Simple Chart - Projects Status */}
-      <Card>
+      <Card className="card-premium">
         <CardHeader>
-          <CardTitle>Status Projektów</CardTitle>
+          <CardTitle className="text-foreground">Status Projektów</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div>
               <div className="flex justify-between mb-2">
-                <span className="text-sm font-medium">Aktywne</span>
-                <span className="text-sm text-gray-600">{stats.active_projects} projektów</span>
+                <span className="text-sm font-medium text-foreground">Aktywne</span>
+                <span className="text-sm text-muted-foreground">{stats.active_projects} projektów</span>
               </div>
-              <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-4 bg-muted rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-yellow-500"
-                  style={{ width: `${stats.total_projects ? (stats.active_projects / stats.total_projects * 100) : 0}%` }}
+                  className="h-full glow-gold"
+                  style={{ 
+                    width: `${stats.total_projects ? (stats.active_projects / stats.total_projects * 100) : 0}%`,
+                    background: 'linear-gradient(90deg, #D4AF37, #C6A45E)'
+                  }}
                 ></div>
               </div>
             </div>
             <div>
               <div className="flex justify-between mb-2">
-                <span className="text-sm font-medium">Zakończone</span>
-                <span className="text-sm text-gray-600">{stats.completed_projects} projektów</span>
+                <span className="text-sm font-medium text-foreground">Zakończone</span>
+                <span className="text-sm text-muted-foreground">{stats.completed_projects} projektów</span>
               </div>
-              <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-4 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-green-500"
                   style={{ width: `${stats.total_projects ? (stats.completed_projects / stats.total_projects * 100) : 0}%` }}
                 ></div>
               </div>
             </div>
-            <div className="pt-4 border-t">
+            <div className="pt-4 border-t border-border">
               <div className="text-center">
-                <p className="text-2xl font-bold text-gray-900">{stats.total_projects}</p>
-                <p className="text-sm text-gray-600">Wszystkich projektów</p>
+                <p className="text-2xl font-bold text-gold-gradient">{stats.total_projects}</p>
+                <p className="text-sm text-muted-foreground">Wszystkich projektów</p>
               </div>
             </div>
           </div>
