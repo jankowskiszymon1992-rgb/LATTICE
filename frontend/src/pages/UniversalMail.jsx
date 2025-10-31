@@ -329,14 +329,14 @@ const UniversalMail = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header - Premium Czarno-Złoty */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-            <Mail className="h-8 w-8 text-blue-600" />
+          <h2 className="text-3xl font-bold text-gold-gradient flex items-center gap-2">
+            <Mail className="h-8 w-8 text-primary" />
             Poczta
           </h2>
-          <p className="text-gray-600 mt-1">
+          <p className="text-muted-foreground mt-1">
             {selectedAccount ? (
               <>Auto-odświeżanie co 60s • {emails.length} wiadomości</>
             ) : (
@@ -345,17 +345,17 @@ const UniversalMail = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button onClick={() => setShowAddAccount(true)} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={() => setShowAddAccount(true)} className="btn-gold-gradient">
             <Plus className="h-4 w-4 mr-2" />
             Dodaj konto
           </Button>
           {selectedAccount && (
             <>
-              <Button onClick={() => loadInbox()} disabled={loading}>
+              <Button onClick={() => loadInbox()} disabled={loading} variant="outline" className="border-border hover:bg-muted">
                 <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
                 Odśwież
               </Button>
-              <Button onClick={() => setShowCompose(true)} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={() => setShowCompose(true)} className="bg-accent hover:bg-accent/90 text-foreground">
                 <Send className="h-4 w-4 mr-2" />
                 Nowy email
               </Button>
