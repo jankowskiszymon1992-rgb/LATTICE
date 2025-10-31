@@ -1,60 +1,64 @@
 <analysis>
-The AI engineer successfully addressed several user requests. Initially, the generated QR code HTML file () was located and made publicly accessible, providing the user with a direct download link. Next, the engineer investigated a persistent weather forecast location prompt, identifying it as a browser extension, not part of the Elektron application, and provided instructions for the user to resolve it. Subsequently, the user requested Allegro purchase notifications. The engineer proposed an Intelligent Email Parser solution over direct Allegro API integration, leveraging existing Universal Mail functionality and  for automated scanning. The backend for this system (models, API endpoints, scheduler) was implemented in ,  installed, and  refactored on the frontend. Backend testing confirmed core functionality, with the next step being frontend testing.
+The trajectory details the development and subsequent debugging of the Allegro Purchase Notification system and the Universal Mail feature. Initially, the AI engineer successfully implemented the Allegro notification backend (models, API, ) and refactored the frontend (). After confirming backend and frontend functionality through testing and deployment health checks, the user reported issues: Allegro packages not appearing and Universal Mail displaying a blank screen. The AI engineer then systematically debugged these issues, identifying and fixing incorrect database collection names ( vs ), wrong argument names in function calls ( vs ), email parsing encoding problems, and a critical frontend routing mismatch for Universal Mail ( vs ). The current state leaves Gmail authentication as the primary roadblock for receiving Allegro notifications, with Universal Mail now functional for user interaction.
 </analysis>
 
 <product_requirements>
-The Elektron application aims to be a comprehensive business tool. Initial core features included client/project management, work hour tracking, and PWA capabilities. Recent requirements expanded this to:
-- **Personal AI Assistant & AI Analyst**: Core chat/voice, market data analysis, reports, recommendations, with chat history and sessions, and product search.
-- **Universal Email Client**: IMAP/SMTP support for multiple providers for reading, sending, attachments (preview, download, print), folder management, auto-loading, and auto-refresh.
-- **Notetaking System**: A simple in-app notepad for quick saving, with voice dictation.
-- **Time Management (Centrum Czasu)**: Including live clock, timer, stopwatch, and alarm with push notifications.
-- **Centralized Notifications (Centrum Powiadomień)**: A webhook endpoint to collect internal and external alerts.
-- **File Management (Moje Pliki)**: Allowing saving attachments from emails to categorized folders, with in-app preview, download, and delete options.
-- **Client & Project Features**: QR code scanner for adding client data, business card OCR, basic project geolocation, simple dashboard charts, and public project sharing links.
-- **Allegro Purchase Notifications (New)**: Receiving in-app and push notifications for Allegro purchase statuses (e.g., parcel locker arrival) via email parsing.
+The Elektron application aims to be a comprehensive business tool, with initial features including client/project management and PWA capabilities. Recent expansions include Personal AI Assistant, Universal Email Client (IMAP/SMTP, attachments, folder management), Notetaking, Time Management, Centralized Notifications (webhook endpoint), File Management (saving email attachments), and enhanced Client & Project features (QR scanner, OCR, geolocation, dashboard, project sharing). The latest critical requirement is the **Allegro Purchase Notifications** system, designed to provide in-app and push notifications for Allegro purchase statuses (e.g., parcel locker arrival) by parsing user emails from various carriers (Allegro, InPost, DPD, DHL, UPS, Poczta Polska) and integrating this into a refactored notification center. The system should automatically scan emails for updates.
 </product_requirements>
 
 <key_technical_concepts>
-- **Backend**: FastAPI (Python), MongoDB (Motor driver),  (LLMs), , , ,  (for scheduling email scans).
-- **Frontend**: React 18, React Router, Axios, Tailwind CSS, Shadcn/UI (Radix UI), PWA (Service Worker), , .
+
+- **Backend**: FastAPI (Python), MongoDB (Motor driver),  (for email scanning), , .
+- **Frontend**: React 18, React Router, Axios, PWA (Service Worker).
 - **Architecture**: Monorepo (React + FastAPI).
-- **External Services**: OpenStreetMap Nominatim API.
+- **Email Parsing**: IMAP/SMTP for fetching emails, custom parsers for specific carriers.
 </key_technical_concepts>
 
 <code_architecture>
-The application uses a monorepo approach with FastAPI (Python) for the backend, React for the frontend, and MongoDB as the database.
 
 
--   ****: Core FastAPI backend.
-    -   **Summary**: Manages all API endpoints.
-    -   **Changes**: Added Pydantic models for  and  (for configuring accounts for parsing). Implemented new API endpoints (, ) for CRUD operations related to package tracking and email account management. Integrated and initialized  to run periodic background tasks for email parsing. A duplicate  decorator was identified and removed to prevent issues.
--   ****: Python dependencies for the backend.
-    -   **Summary**: Lists all required Python packages.
-    -   **Changes**:  and  were added and installed to support the scheduled email parsing functionality.
--   ****: Centralized notification center.
-    -   **Summary**: UI for displaying and managing various notifications.
-    -   **Changes**: The entire file was rewritten to accommodate the new Allegro package notification feature. It now displays a list of package notifications, likely with statuses and potentially filtering options.
--   ****:
-    -   **Summary**: A temporary HTML file containing generated QR codes (JSON, phone number, vCard) for user 'Szymon Jankowski' and 'Elektron' company data.
-    -   **Changes**: This file was located in the  directory and successfully copied to a publicly accessible location, and its URL was provided to the user.
+- ****: Core FastAPI backend managing API endpoints.
+    - **Summary**: Implements package notification and email account management.
+    - **Changes**: Added Pydantic models (, ), API endpoints (, ). Integrated  for email parsing. Removed duplicate . **Critical fixes**: Changed  to  in  endpoint and . Updated  calls to use  argument.
+- ****: Python dependencies.
+    - **Summary**: Lists required Python packages.
+    - **Changes**: Added  and .
+- ****: Centralized notification UI.
+    - **Summary**: Displays and manages various notifications, including new package notifications.
+    - **Changes**: Rewritten to support Allegro package notifications, including filters and scan buttons.
+- ****: A temporary HTML file.
+    - **Summary**: Contains generated QR codes.
+    - **Changes**: Was located and made publicly accessible.
+- ****: Handles email fetching and parsing.
+    - **Summary**: Connects to IMAP, fetches emails, and extracts package information.
+    - **Changes**: Implemented fallback encoding (UTF-8, Latin-1, ISO-8859-1, Windows-1252) for email body, subject, and from headers to prevent decoding errors.
+- ****: Universal Mail client UI.
+    - **Summary**: UI for managing email accounts and viewing emails.
+    - **Changes**: Discovered to be loading on  instead of . Implied fixes to make it functional were related to routing issues discovered.
 </code_architecture>
 
 <pending_tasks>
--   **Fix n8n Integration**: Resolve external access issues for n8n for email automation.
--   **Personal AI Agent (Advanced Features)**: Implement automated payroll calculation and smart purchasing.
--   **Voice Assistant (for Employees)**: Integrate voice input for reporting employee work hours, parsing names, hours, and dates, and calculating earnings.
--   **Market Intelligence Product Management UI**: Fully implement the frontend UI for *editing* and *deleting* products from the monitored list.
--   **Automatyczne Backupy do Google Drive**: Implement automatic database backups to Google Drive.
--   **Dwustopniowa Weryfikacja (2FA)**: Implement Two-Factor Authentication using Google Authenticator.
+- Fix n8n Integration for email automation.
+- Implement advanced AI Agent features (automated payroll, smart purchasing).
+- Develop Voice Assistant for employees (work hour reporting).
+- Fully implement frontend UI for *editing* and *deleting* products in Market Intelligence.
+- Implement automatic database backups to Google Drive.
+- Implement Two-Factor Authentication (2FA) using Google Authenticator.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary, the AI engineer was focused on implementing the Allegro Purchase Notification system. This involved:
-1.  **Backend Implementation**: New Pydantic models for  and  were added to . Corresponding API endpoints were created for managing these entities.  was integrated into  and configured to run periodic tasks for scanning user emails for shipping updates from various carriers (Allegro, InPost, DPD, etc.). The necessary Python packages (, ) were added to  and installed. A duplicate shutdown event handler was also removed from .
-2.  **Frontend Refactoring**: The  file was completely rewritten to provide the user interface for displaying and managing these new package notifications.
-3.  **Backend Testing**: The backend implementation was tested using the  agent. The tests confirmed that 5 out of 6 backend functionalities were working as expected. The single failing test was due to no email accounts being configured yet, which is an expected scenario before user interaction. The backend is deemed functional for the new feature.
+Immediately before this summary, the AI engineer was deep into debugging the Allegro Purchase Notification system and the Universal Mail client after the user reported packages not showing and the mail client being a blank page.
+
+The AI diagnosed and fixed several backend issues:
+1.  **Incorrect MongoDB Collection**: The  endpoint and  function in  were incorrectly querying  instead of . This was corrected.
+2.  **Incorrect Function Arguments**: Calls to  in  were passing  instead of the correct . This was also fixed.
+3.  **Email Encoding Errors**: The  was encountering UTF-8 decoding errors when parsing emails. The AI implemented robust fallback encoding for email body, subject, and sender headers (UTF-8, Latin-1, ISO-8859-1, Windows-1252).
+
+On the frontend, the AI resolved a critical **Universal Mail routing issue**. The  page was expected at  but was correctly served at . After identifying and rectifying this, the Universal Mail UI became functional.
+
+Despite these fixes, the primary roadblock remaining is a  error when connecting to Gmail. The AI determined this requires the user to generate and use a Gmail App Password instead of their regular password. Currently, two email accounts are configured (, ), but the Gmail account has an empty password in the database, leading to the authentication failure.
 </current_work>
 
 <optional_next_step>
-Initiate automated frontend testing for the newly implemented Allegro purchase notification system to verify UI/UX and end-to-end functionality. The previous engineer's last action was: Teraz zapytam użytkownika czy ma testować frontend:
+Instruct the user to delete and re-add the Gmail account (jankowskiszymon1992@gmail.com) in Universal Mail using a generated App Password.
 </optional_next_step>

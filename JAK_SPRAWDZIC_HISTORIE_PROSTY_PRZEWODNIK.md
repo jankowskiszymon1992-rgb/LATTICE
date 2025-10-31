@@ -23,7 +23,7 @@
 
 6. **Wejdź na aplikację:**
    ```
-   https://smart-notifier-2.preview.emergentagent.com
+   https://smart-delivery-27.preview.emergentagent.com
    ```
 
 ---
