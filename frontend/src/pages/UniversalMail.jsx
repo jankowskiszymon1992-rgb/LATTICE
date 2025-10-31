@@ -584,19 +584,20 @@ const UniversalMail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Modal: Szczegóły emaila */}
+      {/* Modal: Szczegóły emaila - Premium */}
       <Dialog open={showEmailDetail} onOpenChange={setShowEmailDetail}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto bg-card">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
+            <DialogTitle className="flex items-center justify-between text-foreground">
               <span className="flex items-center gap-2">
-                <Eye className="h-5 w-5" />
+                <Eye className="h-5 w-5 text-primary" />
                 {selectedEmail?.subject}
               </span>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowEmailDetail(false)}
+                className="hover:bg-muted"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -605,26 +606,26 @@ const UniversalMail = () => {
           
           {selectedEmail && (
             <div className="space-y-4 mt-4">
-              <div className="border-b pb-4">
-                <p className="text-sm text-gray-600">Od: <span className="font-medium text-gray-900">{selectedEmail.from}</span></p>
-                <p className="text-sm text-gray-600 mt-1">Do: <span className="font-medium text-gray-900">{selectedEmail.to}</span></p>
-                <p className="text-sm text-gray-600 mt-1">Data: <span className="font-medium text-gray-900">{selectedEmail.date}</span></p>
+              <div className="border-b border-border pb-4">
+                <p className="text-sm text-muted-foreground">Od: <span className="font-medium text-foreground">{selectedEmail.from}</span></p>
+                <p className="text-sm text-muted-foreground mt-1">Do: <span className="font-medium text-foreground">{selectedEmail.to}</span></p>
+                <p className="text-sm text-muted-foreground mt-1">Data: <span className="font-medium text-foreground">{selectedEmail.date}</span></p>
               </div>
               
               {selectedEmail.attachments && selectedEmail.attachments.length > 0 && (
-                <div className="bg-gray-50 p-4 rounded-lg border-2 border-blue-200">
-                  <p className="text-sm font-semibold mb-3 flex items-center gap-2">
-                    <Paperclip className="h-5 w-5 text-blue-600" />
+                <div className="bg-muted/50 p-4 rounded-lg border-2 border-primary/30 glow-gold-hover">
+                  <p className="text-sm font-semibold mb-3 flex items-center gap-2 text-foreground">
+                    <Paperclip className="h-5 w-5 text-primary" />
                     Załączniki ({selectedEmail.attachments.length})
                   </p>
                   <div className="space-y-2">
                     {selectedEmail.attachments.map((att, idx) => (
-                      <div key={idx} className="flex items-center justify-between bg-white p-3 rounded border hover:border-blue-400 transition-colors">
+                      <div key={idx} className="flex items-center justify-between bg-card p-3 rounded border border-border hover:border-primary/50 transition-all">
                         <div className="flex items-center gap-3 flex-1">
                           <span className="text-2xl">{getFileIcon(att.filename)}</span>
                           <div>
-                            <p className="text-sm font-medium text-gray-900">{att.filename}</p>
-                            <p className="text-xs text-gray-500">{(att.size / 1024).toFixed(1)} KB</p>
+                            <p className="text-sm font-medium text-foreground">{att.filename}</p>
+                            <p className="text-xs text-muted-foreground">{(att.size / 1024).toFixed(1)} KB</p>
                           </div>
                         </div>
                         <div className="flex gap-2">
@@ -633,7 +634,7 @@ const UniversalMail = () => {
                               onClick={() => viewPdf(idx, att.filename)}
                               size="sm"
                               variant="outline"
-                              className="flex items-center gap-2"
+                              className="flex items-center gap-2 border-primary/50 hover:bg-primary/10 text-primary"
                             >
                               <Eye className="h-4 w-4" />
                               Podgląd
@@ -642,7 +643,7 @@ const UniversalMail = () => {
                           <Button
                             onClick={() => downloadAttachment(idx, att.filename)}
                             size="sm"
-                            className="bg-blue-600 hover:bg-blue-700 flex items-center gap-2"
+                            className="btn-gold-gradient flex items-center gap-2"
                           >
                             <Paperclip className="h-4 w-4" />
                             Pobierz
@@ -654,8 +655,8 @@ const UniversalMail = () => {
                 </div>
               )}
               
-              <div className="bg-white border rounded-lg p-4">
-                <div className="whitespace-pre-wrap text-sm text-gray-900 font-sans break-words">
+              <div className="bg-card border border-border rounded-lg p-4">
+                <div className="whitespace-pre-wrap text-sm text-foreground font-sans break-words">
                   {selectedEmail.body_text || 'Brak treści'}
                 </div>
               </div>
