@@ -420,11 +420,11 @@ const UniversalMail = () => {
       {/* Skrzynka odbiorcza */}
       {selectedAccount && (
         <>
-          {/* Foldery */}
-          <Card>
+          {/* Foldery - Premium */}
+          <Card className="card-premium">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Inbox className="h-5 w-5" />
+              <CardTitle className="flex items-center gap-2 text-foreground">
+                <Inbox className="h-5 w-5 text-primary" />
                 Foldery
               </CardTitle>
             </CardHeader>
@@ -437,7 +437,7 @@ const UniversalMail = () => {
                     key={folder.name}
                     onClick={() => loadInbox(folder.name)}
                     variant={selectedFolder === folder.name ? "default" : "outline"}
-                    className="w-full"
+                    className={selectedFolder === folder.name ? "btn-gold-gradient" : "border-border hover:bg-muted"}
                   >
                     {folder.label}
                   </Button>
