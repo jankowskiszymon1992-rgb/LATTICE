@@ -665,11 +665,11 @@ const UniversalMail = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Modal: Podgląd PDF */}
+      {/* Modal: Podgląd PDF - Premium */}
       <Dialog open={showPdfViewer} onOpenChange={setShowPdfViewer}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col bg-card">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
+            <DialogTitle className="flex items-center justify-between text-foreground">
               <span className="flex items-center gap-2">
                 📄 {currentAttachment?.filename}
               </span>
@@ -677,14 +677,14 @@ const UniversalMail = () => {
                 <Button
                   onClick={printPdf}
                   size="sm"
-                  className="bg-green-600 hover:bg-green-700"
+                  className="bg-green-600 hover:bg-green-700 text-white"
                 >
                   🖨️ Drukuj
                 </Button>
                 <Button
                   onClick={saveToApp}
                   size="sm"
-                  className="bg-purple-600 hover:bg-purple-700"
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
                 >
                   💾 Zapisz do Aplikacji
                 </Button>
@@ -696,6 +696,7 @@ const UniversalMail = () => {
                     setPdfUrl(null);
                     setCurrentAttachment(null);
                   }}
+                  className="hover:bg-muted"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -704,10 +705,10 @@ const UniversalMail = () => {
           </DialogHeader>
           
           {pdfUrl && (
-            <div className="flex-1 mt-4 overflow-hidden">
+            <div className="flex-1 mt-4 overflow-hidden border border-border rounded-lg">
               <iframe
                 src={pdfUrl}
-                className="w-full h-full border-0 rounded"
+                className="w-full h-full border-0 rounded bg-white"
                 style={{ minHeight: '70vh' }}
                 title="PDF Viewer"
               />
