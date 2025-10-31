@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Briefcase, CheckCircle, Clock } from 'lucide-react';
+import { Users, Briefcase, CheckCircle, Clock, Cloud, Droplets, Wind } from 'lucide-react';
 import { projectsApi } from '../api/api';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL || '';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -11,10 +14,13 @@ const Dashboard = () => {
     completed_projects: 0,
     total_hours_month: 0,
   });
+  const [weather, setWeather] = useState(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadStats();
+    loadWeather();
   }, []);
 
   const loadStats = async () => {
@@ -26,6 +32,38 @@ const Dashboard = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadWeather = async () => {
+    try {
+      const response = await axios.get(`${API}/api/weather/forecast`);
+      setWeather(response.data);
+    } catch (error) {
+      console.error('Błąd ładowania pogody:', error);
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+  const getWeatherIcon = (iconCode) => {
+    const iconMap = {
+      '01d': '☀️', '01n': '🌙',
+      '02d': '⛅', '02n': '☁️',
+      '03d': '☁️', '03n': '☁️',
+      '04d': '☁️', '04n': '☁️',
+      '09d': '🌧️', '09n': '🌧️',
+      '10d': '🌦️', '10n': '🌧️',
+      '11d': '⛈️', '11n': '⛈️',
+      '13d': '❄️', '13n': '❄️',
+      '50d': '🌫️', '50n': '🌫️',
+    };
+    return iconMap[iconCode] || '🌤️';
+  };
+
+  const getDayName = (dateStr) => {
+    const days = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+    const date = new Date(dateStr);
+    return days[date.getDay()];
   };
 
   const statCards = [
