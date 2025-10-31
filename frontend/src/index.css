@@ -88,3 +88,52 @@ code {
     @apply bg-background text-foreground;
     }
 }
+
+/* Premium Czarno-Złoty Styl - Custom Utilities */
+@layer utilities {
+  /* Gradient złoto dla przycisków */
+  .btn-gold-gradient {
+    background: linear-gradient(180deg, #D4AF37, #C6A45E);
+    color: #0B0C0F;
+    border-radius: 14px;
+    border: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-gold-gradient:hover {
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+    transform: translateY(-2px);
+  }
+  
+  /* Gradientowy złoty tekst */
+  .text-gold-gradient {
+    background: linear-gradient(180deg, #D4AF37, #C6A45E);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+  }
+  
+  /* Efekt świecenia dla złotych elementów */
+  .glow-gold {
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+  }
+  
+  .glow-gold-hover:hover {
+    box-shadow: 0 0 16px rgba(212, 175, 55, 0.7);
+  }
+  
+  /* Premium karty z ciemnym tłem */
+  .card-premium {
+    background-color: #14161B;
+    border: 1px solid #242730;
+    border-radius: 14px;
+    transition: all 0.3s ease;
+  }
+  
+  .card-premium:hover {
+    border-color: #D4AF37;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.2);
+  }
+}
