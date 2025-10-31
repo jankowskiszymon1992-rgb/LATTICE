@@ -183,6 +183,73 @@ const Dashboard = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Weather Forecast 7 Days - Premium */}
+      <Card className="card-premium glow-gold-hover">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-foreground">
+            <Cloud className="h-6 w-6 text-accent" />
+            Prognoza pogody na 7 dni
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {weatherLoading ? (
+            <div className="text-center py-8 text-muted-foreground">Ładowanie pogody...</div>
+          ) : weather ? (
+            <div className="space-y-6">
+              {/* Current Weather */}
+              <div className="bg-gradient-to-br from-accent/20 to-primary/10 p-6 rounded-xl border border-primary/30">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Teraz</p>
+                    <p className="text-5xl font-bold text-gold-gradient">{weather.current.temp}°C</p>
+                    <p className="text-lg text-foreground mt-2">{weather.current.description}</p>
+                    <div className="flex items-center gap-4 mt-3 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Droplets className="h-4 w-4" />
+                        {weather.current.humidity}%
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Wind className="h-4 w-4" />
+                        {weather.current.wind_speed} m/s
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-7xl">
+                    {getWeatherIcon(weather.current.icon)}
+                  </div>
+                </div>
+              </div>
+
+              {/* 7-Day Forecast */}
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                {weather.daily.map((day, idx) => (
+                  <div key={idx} className="bg-muted/30 p-4 rounded-lg border border-border hover:border-primary/50 transition-all text-center">
+                    <p className="text-xs font-medium text-muted-foreground mb-2">
+                      {idx === 0 ? 'Dziś' : getDayName(day.date).slice(0, 3)}
+                    </p>
+                    <div className="text-4xl my-2">
+                      {getWeatherIcon(day.icon)}
+                    </div>
+                    <p className="text-sm font-bold text-foreground">
+                      {day.temp_max}° / {day.temp_min}°
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1 truncate">
+                      {day.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              <Cloud className="h-12 w-12 mx-auto mb-3 text-muted" />
+              <p>Nie udało się wczytać pogody</p>
+              <p className="text-xs mt-2">Dodaj klucz API OpenWeather do backend/.env</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 };
