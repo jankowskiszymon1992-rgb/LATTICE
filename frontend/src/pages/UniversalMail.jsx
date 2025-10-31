@@ -364,18 +364,18 @@ const UniversalMail = () => {
         </div>
       </div>
 
-      {/* Konta */}
-      <Card>
+      {/* Konta - Premium */}
+      <Card className="card-premium">
         <CardHeader>
-          <CardTitle>Twoje konta email</CardTitle>
+          <CardTitle className="text-foreground">Twoje konta email</CardTitle>
         </CardHeader>
         <CardContent>
           {accounts.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              <Mail className="h-12 w-12 mx-auto mb-3 text-gray-400" />
+            <div className="text-center py-8 text-muted-foreground">
+              <Mail className="h-12 w-12 mx-auto mb-3 text-muted" />
               <p>Brak kont email</p>
               <p className="text-sm mt-2">Dodaj swoje konto WP.pl lub Gmail</p>
-              <Button onClick={() => setShowAddAccount(true)} className="mt-4">
+              <Button onClick={() => setShowAddAccount(true)} className="mt-4 btn-gold-gradient">
                 Dodaj pierwsze konto
               </Button>
             </div>
@@ -387,14 +387,14 @@ const UniversalMail = () => {
                   onClick={() => setSelectedAccount(account)}
                   className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
                     selectedAccount?.id === account.id
-                      ? 'border-blue-600 bg-blue-50'
-                      : 'border-gray-200 hover:border-blue-400'
+                      ? 'border-primary bg-primary/10 glow-gold'
+                      : 'border-border hover:border-primary/50'
                   }`}
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="font-semibold text-gray-900">{account.email}</p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="font-semibold text-foreground">{account.email}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
                         {account.email.split('@')[1]}
                       </p>
                     </div>
@@ -405,7 +405,7 @@ const UniversalMail = () => {
                         e.stopPropagation();
                         deleteAccount(account.id);
                       }}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
