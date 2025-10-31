@@ -56,7 +56,10 @@ const Layout = () => {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
               <Zap className="h-10 w-10 text-primary" style={{filter: 'drop-shadow(0 0 8px rgba(212, 175, 55, 0.5))'}} />
-              <h1 className="text-2xl font-bold text-gold-gradient">Elektron</h1>
+              <div className="flex flex-col">
+                <h1 className="text-2xl font-bold text-gold-gradient leading-tight">Elektro S&J</h1>
+                <p className="text-xs text-muted-foreground font-medium">Elektron A.I. 2025</p>
+              </div>
             </div>
             <div className="flex items-center space-x-2">
               {isOnline ? (
