@@ -49,23 +49,23 @@ const Layout = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div className="min-h-screen bg-background">
+      {/* Header - Premium Czarno-Złoty */}
+      <header className="bg-card border-b border-border sticky top-0 z-50" style={{boxShadow: '0 4px 12px rgba(0,0,0,0.3)'}}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <img src="/logo.png" alt="Elektron Logo" className="h-12 w-auto" />
-              <h1 className="text-2xl font-bold text-gray-900">Elektron</h1>
+              <Zap className="h-10 w-10 text-primary" style={{filter: 'drop-shadow(0 0 8px rgba(212, 175, 55, 0.5))'}} />
+              <h1 className="text-2xl font-bold text-gold-gradient">Elektron</h1>
             </div>
             <div className="flex items-center space-x-2">
               {isOnline ? (
-                <div className="flex items-center space-x-2 text-green-600 text-sm">
+                <div className="flex items-center space-x-2 text-accent text-sm">
                   <Wifi className="h-4 w-4" />
                   <span className="hidden sm:inline">Online</span>
                 </div>
               ) : (
-                <div className="flex items-center space-x-2 text-orange-600 text-sm font-medium bg-orange-50 px-3 py-1 rounded-full">
+                <div className="flex items-center space-x-2 text-orange-500 text-sm font-medium px-3 py-1 rounded-full border border-orange-500/30" style={{backgroundColor: 'rgba(249, 115, 22, 0.1)'}}>
                   <WifiOff className="h-4 w-4" />
                   <span>Tryb offline</span>
                 </div>
@@ -76,18 +76,18 @@ const Layout = () => {
       </header>
 
       <div className="flex max-w-7xl mx-auto">
-        {/* Sidebar Navigation */}
-        <aside className="w-64 bg-white border-r border-gray-200 min-h-[calc(100vh-4rem)] sticky top-16">
+        {/* Sidebar Navigation - Premium Dark */}
+        <aside className="w-64 bg-card border-r border-border min-h-[calc(100vh-4rem)] sticky top-16">
           <nav className="p-4 space-y-2">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+                  `flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                     isActive
-                      ? 'bg-yellow-50 text-yellow-700 font-medium'
-                      : 'text-gray-700 hover:bg-gray-100'
+                      ? 'bg-primary text-primary-foreground font-semibold glow-gold'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`
                 }
               >
@@ -98,7 +98,7 @@ const Layout = () => {
           </nav>
         </aside>
 
-        {/* Main Content */}
+        {/* Main Content - Dark Background */}
         <main className="flex-1 p-6">
           <Outlet />
         </main>
