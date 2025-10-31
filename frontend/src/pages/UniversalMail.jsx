@@ -446,20 +446,20 @@ const UniversalMail = () => {
             </CardContent>
           </Card>
 
-          {/* Lista emaili */}
-          <Card>
+          {/* Lista emaili - Premium */}
+          <Card className="card-premium">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Inbox className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-foreground">
+              <Inbox className="h-5 w-5 text-primary" />
               {folders.find(f => f.name === selectedFolder)?.label || selectedFolder}: {selectedAccount.email}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {emails.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <Inbox className="h-12 w-12 mx-auto mb-3 text-gray-400" />
+              <div className="text-center py-8 text-muted-foreground">
+                <Inbox className="h-12 w-12 mx-auto mb-3 text-muted" />
                 <p>Brak emaili</p>
-                <Button onClick={() => loadInbox()} className="mt-4">
+                <Button onClick={() => loadInbox()} className="mt-4 btn-gold-gradient">
                   Wczytaj skrzynkę
                 </Button>
               </div>
@@ -469,23 +469,23 @@ const UniversalMail = () => {
                   <div
                     key={email.id}
                     onClick={() => openEmail(email)}
-                    className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                    className="p-4 border border-border rounded-lg hover:bg-muted cursor-pointer transition-all hover:border-primary/50"
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <p className="font-semibold text-gray-900">{email.subject}</p>
+                          <p className="font-semibold text-foreground">{email.subject}</p>
                           {email.has_attachments && email.attachments && email.attachments.length > 0 && (
-                            <span className="flex items-center gap-1 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                            <span className="flex items-center gap-1 text-xs bg-accent/20 text-accent px-2 py-1 rounded">
                               <Paperclip className="h-3 w-3" />
                               {email.attachments.length}
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-gray-600 mt-1">{email.from}</p>
-                        <p className="text-xs text-gray-500 mt-2 line-clamp-2">{email.body}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{email.from}</p>
+                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{email.body}</p>
                       </div>
-                      <div className="text-xs text-gray-500 ml-4">
+                      <div className="text-xs text-muted-foreground ml-4">
                         {email.date}
                       </div>
                     </div>
