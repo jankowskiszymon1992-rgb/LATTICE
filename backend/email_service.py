@@ -283,7 +283,8 @@ def fetch_emails(email_address: str, password: str, imap_server: str, imap_port:
                             'subject': subject or '(Brak tematu)',
                             'from': from_header,
                             'date': msg['Date'],
-                            'body': body[:500],  # Pierwsze 500 znaków
+                            'body': body[:500],  # Pierwsze 500 znaków dla podglądu
+                            'html': body_html,   # Pełny HTML dla parsera
                             'has_attachments': len(attachments) > 0,
                             'attachments': attachments
                         })
