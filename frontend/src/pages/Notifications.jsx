@@ -18,8 +18,8 @@ const Notifications = () => {
   const [activeTab, setActiveTab] = useState('packages'); // packages or general
   const [scanning, setScanning] = useState(false);
 
-  // Hardcoded user email - w przyszłości można pobrać z contextu użytkownika
-  const userEmail = 'test@elektron.pl';
+  // Hardcoded user email - pobierz z kont email
+  const userEmail = 'jankowskiszymon@wp.pl';
 
   useEffect(() => {
     loadData();
