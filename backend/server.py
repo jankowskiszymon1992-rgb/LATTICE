@@ -5322,7 +5322,7 @@ async def delete_tracked_package(package_id: str, user_email: str):
 @api_router.get("/weather/forecast")
 async def get_weather_forecast(lat: float = 52.2297, lon: float = 21.0122):
     """
-    Get 7-day weather forecast using OpenWeatherMap One Call API
+    Get 7-day weather forecast using OpenWeatherMap API
     Default: Warsaw, Poland coordinates
     """
     import aiohttp
@@ -5333,45 +5333,72 @@ async def get_weather_forecast(lat: float = 52.2297, lon: float = 21.0122):
         raise HTTPException(status_code=500, detail="OpenWeather API key not configured. Add OPENWEATHER_API_KEY to .env file. Get free key at: https://home.openweathermap.org/api_keys")
     
     try:
-        url = f"https://api.openweathermap.org/data/2.5/onecall?lat={lat}&lon={lon}&exclude=minutely,hourly,alerts&units=metric&appid={api_key}&lang=pl"
+        # Get current weather
+        current_url = f"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&units=metric&appid={api_key}&lang=pl"
+        
+        # Get 5-day forecast (free tier)
+        forecast_url = f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&units=metric&appid={api_key}&lang=pl"
         
         async with aiohttp.ClientSession() as session:
-            async with session.get(url) as response:
-                if response.status != 200:
-                    raise HTTPException(status_code=response.status, detail="Failed to fetch weather data")
-                
-                data = await response.json()
-                
-                # Format response
-                weather_data = {
-                    "location": {
-                        "lat": lat,
-                        "lon": lon
-                    },
-                    "current": {
-                        "temp": round(data['current']['temp']),
-                        "feels_like": round(data['current']['feels_like']),
-                        "humidity": data['current']['humidity'],
-                        "wind_speed": round(data['current']['wind_speed'], 1),
-                        "description": data['current']['weather'][0]['description'].capitalize(),
-                        "icon": data['current']['weather'][0]['icon']
-                    },
-                    "daily": [
-                        {
-                            "date": datetime.fromtimestamp(day['dt']).strftime('%Y-%m-%d'),
-                            "day_name": datetime.fromtimestamp(day['dt']).strftime('%A'),
-                            "temp_min": round(day['temp']['min']),
-                            "temp_max": round(day['temp']['max']),
-                            "description": day['weather'][0]['description'].capitalize(),
-                            "icon": day['weather'][0]['icon'],
-                            "humidity": day['humidity'],
-                            "wind_speed": round(day['wind_speed'], 1)
-                        }
-                        for day in data['daily'][:7]
-                    ]
+            # Fetch current weather
+            async with session.get(current_url) as current_response:
+                if current_response.status != 200:
+                    error_text = await current_response.text()
+                    raise HTTPException(status_code=current_response.status, detail=f"Failed to fetch current weather: {error_text}")
+                current_data = await current_response.json()
+            
+            # Fetch forecast
+            async with session.get(forecast_url) as forecast_response:
+                if forecast_response.status != 200:
+                    error_text = await forecast_response.text()
+                    raise HTTPException(status_code=forecast_response.status, detail=f"Failed to fetch forecast: {error_text}")
+                forecast_data = await forecast_response.json()
+        
+        # Process forecast data - group by day and get one forecast per day
+        daily_forecasts = {}
+        for item in forecast_data['list']:
+            date_str = datetime.fromtimestamp(item['dt']).strftime('%Y-%m-%d')
+            if date_str not in daily_forecasts:
+                daily_forecasts[date_str] = {
+                    'date': date_str,
+                    'day_name': datetime.fromtimestamp(item['dt']).strftime('%A'),
+                    'temp_min': item['main']['temp_min'],
+                    'temp_max': item['main']['temp_max'],
+                    'description': item['weather'][0]['description'].capitalize(),
+                    'icon': item['weather'][0]['icon'],
+                    'humidity': item['main']['humidity'],
+                    'wind_speed': round(item['wind']['speed'], 1)
                 }
-                
-                return weather_data
+            else:
+                # Update min/max temps
+                daily_forecasts[date_str]['temp_min'] = min(daily_forecasts[date_str]['temp_min'], item['main']['temp_min'])
+                daily_forecasts[date_str]['temp_max'] = max(daily_forecasts[date_str]['temp_max'], item['main']['temp_max'])
+        
+        # Format response
+        weather_data = {
+            "location": {
+                "lat": lat,
+                "lon": lon
+            },
+            "current": {
+                "temp": round(current_data['main']['temp']),
+                "feels_like": round(current_data['main']['feels_like']),
+                "humidity": current_data['main']['humidity'],
+                "wind_speed": round(current_data['wind']['speed'], 1),
+                "description": current_data['weather'][0]['description'].capitalize(),
+                "icon": current_data['weather'][0]['icon']
+            },
+            "daily": [
+                {
+                    **day_data,
+                    'temp_min': round(day_data['temp_min']),
+                    'temp_max': round(day_data['temp_max'])
+                }
+                for day_data in list(daily_forecasts.values())[:7]
+            ]
+        }
+        
+        return weather_data
                 
     except aiohttp.ClientError as e:
         logger.error(f"Error fetching weather: {e}")
