@@ -5439,12 +5439,15 @@ async def auto_scan_packages():
                 if not account_email or not account_id:
                     continue
                 
-                # Get password from account
-                password = account.get('password')
+                # Get and decrypt password from account
+                encrypted_password = account.get('password')
                 
-                if not password:
+                if not encrypted_password:
                     logger.warning(f"No password for {account_email}")
                     continue
+                
+                # Decrypt password
+                password = decrypt_password(encrypted_password)
                 
                 # Fetch emails
                 emails = email_service.fetch_emails(
