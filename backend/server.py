@@ -4988,9 +4988,12 @@ def parse_email_for_package_info(email_from: str, email_subject: str, email_body
     }
     
     # ALLEGRO
-    if "allegro.pl" in email_from_lower or "allegro" in subject_lower:
+    if "allegro.pl" in email_from_lower or "allegro" in subject_lower or "przesyłka w drodze" in subject_lower:
         result["carrier"] = "allegro"
         result["shop_name"] = "Allegro"
+        
+        # Log dla debugowania
+        logger.info(f"Allegro email detected: from={email_from_lower}, subject={subject_lower}")
         
         # Order confirmation
         if any(word in all_text for word in ["zamówienie", "kupiłeś", "zakup", "potwierdzenie"]):
@@ -5003,9 +5006,10 @@ def parse_email_for_package_info(email_from: str, email_subject: str, email_body
                 result["order_number"] = order_match.group(1)
         
         # Package sent
-        if any(word in all_text for word in ["wysłano", "nadano", "w drodze"]):
+        if any(word in all_text for word in ["wysłano", "nadano", "w drodze", "przesyłka w drodze"]):
             result["status"] = PackageStatus.PACKAGE_SENT
             result["status_description"] = "Przesyłka nadana - Allegro"
+            logger.info(f"Allegro package found: status=PACKAGE_SENT")
     
     # INPOST
     if "inpost" in email_from_lower or "paczkomat" in all_text:
