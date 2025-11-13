@@ -5151,7 +5151,7 @@ async def scan_emails_for_packages(user_email: str, mail_account_id: str):
         # Decrypt password
         password = decrypt_password(encrypted_password)
         
-        # Fetch recent emails (limit 20 for faster scanning)
+        # Fetch recent emails (limit 50)
         try:
             emails = email_service.fetch_emails(
                 email_address=mail_account['email'],
@@ -5159,7 +5159,7 @@ async def scan_emails_for_packages(user_email: str, mail_account_id: str):
                 imap_server=mail_account['imap_server'],
                 imap_port=mail_account['imap_port'],
                 folder='INBOX',
-                limit=20  # Reduced for faster scanning
+                limit=50
             )
             
             # Parse each email
