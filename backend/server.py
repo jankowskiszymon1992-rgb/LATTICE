@@ -5317,6 +5317,70 @@ async def delete_tracked_package(package_id: str, user_email: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ============= WEATHER API =============
+
+@api_router.get("/weather/forecast")
+async def get_weather_forecast(lat: float = 52.2297, lon: float = 21.0122):
+    """
+    Get 7-day weather forecast using OpenWeatherMap One Call API
+    Default: Warsaw, Poland coordinates
+    """
+    import aiohttp
+    
+    api_key = os.environ.get('OPENWEATHER_API_KEY')
+    
+    if not api_key:
+        raise HTTPException(status_code=500, detail="OpenWeather API key not configured. Add OPENWEATHER_API_KEY to .env file. Get free key at: https://home.openweathermap.org/api_keys")
+    
+    try:
+        url = f"https://api.openweathermap.org/data/2.5/onecall?lat={lat}&lon={lon}&exclude=minutely,hourly,alerts&units=metric&appid={api_key}&lang=pl"
+        
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url) as response:
+                if response.status != 200:
+                    raise HTTPException(status_code=response.status, detail="Failed to fetch weather data")
+                
+                data = await response.json()
+                
+                # Format response
+                weather_data = {
+                    "location": {
+                        "lat": lat,
+                        "lon": lon
+                    },
+                    "current": {
+                        "temp": round(data['current']['temp']),
+                        "feels_like": round(data['current']['feels_like']),
+                        "humidity": data['current']['humidity'],
+                        "wind_speed": round(data['current']['wind_speed'], 1),
+                        "description": data['current']['weather'][0]['description'].capitalize(),
+                        "icon": data['current']['weather'][0]['icon']
+                    },
+                    "daily": [
+                        {
+                            "date": datetime.fromtimestamp(day['dt']).strftime('%Y-%m-%d'),
+                            "day_name": datetime.fromtimestamp(day['dt']).strftime('%A'),
+                            "temp_min": round(day['temp']['min']),
+                            "temp_max": round(day['temp']['max']),
+                            "description": day['weather'][0]['description'].capitalize(),
+                            "icon": day['weather'][0]['icon'],
+                            "humidity": day['humidity'],
+                            "wind_speed": round(day['wind_speed'], 1)
+                        }
+                        for day in data['daily'][:7]
+                    ]
+                }
+                
+                return weather_data
+                
+    except aiohttp.ClientError as e:
+        logger.error(f"Error fetching weather: {e}")
+        raise HTTPException(status_code=500, detail="Failed to connect to weather service")
+    except Exception as e:
+        logger.error(f"Error in weather endpoint: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
