@@ -5142,11 +5142,14 @@ async def scan_emails_for_packages(user_email: str, mail_account_id: str):
         if not mail_account:
             raise HTTPException(status_code=404, detail="Konto pocztowe nie znalezione")
         
-        # Get password from the account document
-        password = mail_account.get('password')
+        # Get and decrypt password from the account document
+        encrypted_password = mail_account.get('password')
         
-        if not password:
+        if not encrypted_password:
             raise HTTPException(status_code=400, detail="Brak hasła dla konta pocztowego")
+        
+        # Decrypt password
+        password = decrypt_password(encrypted_password)
         
         # Fetch recent emails (last 30 days)
         try:
