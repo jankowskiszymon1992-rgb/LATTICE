@@ -23,7 +23,7 @@
 
 6. **Wejdź na aplikację:**
    ```
-   https://smart-delivery-27.preview.emergentagent.com
+   https://elektron-biz.preview.emergentagent.com
    ```
 
 ---
