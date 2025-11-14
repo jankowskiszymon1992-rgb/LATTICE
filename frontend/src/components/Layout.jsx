@@ -2,6 +2,11 @@ import { useState, useEffect } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import { Users, Briefcase, Clock, LayoutDashboard, Zap, Wifi, WifiOff, Calculator, Camera, FileText, Mail, Bot, UserCog, DollarSign, Bell, TrendingUp, Brain, StickyNote, Timer, BellDot, FolderOpen } from 'lucide-react';
 
+const isMobileDevice = () => {
+  const ua = navigator.userAgent || navigator.vendor || window.opera;
+  return /android|iphone|ipad|ipod|iemobile|blackberry|opera mini/i.test(ua);
+};
+
 const Layout = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [highContrast, setHighContrast] = useState(false);
@@ -14,9 +19,15 @@ const Layout = () => {
     window.addEventListener('offline', handleOffline);
 
     // Load high contrast preference
-    const saved = localStorage.getItem('highContrast') === 'true';
-    setHighContrast(saved);
-    if (saved) document.documentElement.classList.add('high-contrast');
+    const stored = localStorage.getItem('highContrast');
+    const saved = stored === 'true';
+
+    // Default ON for mobile if not set yet
+    const shouldDefaultOn = stored === null && isMobileDevice();
+    const initial = shouldDefaultOn ? true : saved;
+    setHighContrast(initial);
+    if (initial) document.documentElement.classList.add('high-contrast');
+    if (shouldDefaultOn) localStorage.setItem('highContrast', 'true');
 
     return () => {
       window.removeEventListener('online', handleOnline);

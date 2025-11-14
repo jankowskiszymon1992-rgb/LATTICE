@@ -156,3 +156,13 @@ code {
 .bg-white { background-color: hsl(var(--card)) !important; }
 .divide-gray-200 { border-color: hsl(var(--border)) !important; }
 .hover\:bg-gray-50:hover { background-color: hsl(var(--muted) / 0.35) !important; }
+
+/* High-contrast font scaling (mobile-first) */
+:root.high-contrast body { font-size: 17px; }
+@media (min-width: 1024px) {
+  :root.high-contrast body { font-size: 16.5px; }
+}
+:root.high-contrast .text-xs { font-size: 0.875rem !important; /* 14px */ }
+:root.high-contrast .text-sm { font-size: 1rem !important; /* 16px */ }
+:root.high-contrast .text-base { font-size: 1.0625rem !important; /* 17px */ }
+:root.high-contrast .text-muted-foreground { color: hsl(var(--foreground) / 0.92) !important; }
