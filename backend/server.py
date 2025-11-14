@@ -1902,8 +1902,10 @@ async def ai_chat(message: ChatMessage):
     """Send message to AI Assistant and get response - PEŁNY DOSTĘP DO WSZYSTKICH DANYCH"""
     try:
         api_key = os.environ.get('EMERGENT_LLM_KEY')
-        if not api_key:
-            raise HTTPException(status_code=500, detail="Brak klucza API dla AI")
+        fmt = _detect_llm_key_format(api_key)
+        if fmt != 'emergent_universal':
+            hint = "Brak EMERGENT_LLM_KEY" if fmt == 'missing' else "Wykryto klucz OpenAI (sk-...). Ustaw Uniwersalny Klucz Emergent."
+            raise HTTPException(status_code=500, detail=f"Błąd AI: {hint}")
         
         # Generate session ID if not provided
         session_id = message.session_id or str(uuid.uuid4())
