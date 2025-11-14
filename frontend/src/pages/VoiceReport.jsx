@@ -144,8 +144,8 @@ const VoiceReport = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900">Raport Głosowy</h2>
-        <p className="text-gray-600 mt-1">Nagraj swój raport za pomocą mikrofonu</p>
+        <h2 className="text-3xl font-bold text-foreground">Raport Głosowy</h2>
+        <p className="text-muted-foreground mt-1">Nagraj swój raport za pomocą mikrofonu</p>
       </div>
 
       {/* Microphone permission will be requested when user clicks record button */}
