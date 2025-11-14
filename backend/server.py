@@ -4691,8 +4691,9 @@ Odpowiadaj KONKRETNIE z danymi. Jeśli użytkownik pyta o cenę - podaj DOKŁADN
 Jeśli nie ma danych o produkcie - powiedz "Brak danych w bazie, uruchomić scraping?"""
 
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
-        if not llm_key:
-            return {"error": "Brak EMERGENT_LLM_KEY"}
+        fmt = _detect_llm_key_format(llm_key)
+        if fmt != 'emergent_universal':
+            return {"error": "Nieprawidłowy EMERGENT_LLM_KEY", "details": fmt}
         
         # Utwórz lub użyj istniejącej sesji
         if not session_id:
