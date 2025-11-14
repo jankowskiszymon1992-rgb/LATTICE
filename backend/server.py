@@ -900,7 +900,8 @@ async def calculate_payroll(req: PayrollCalculateRequest):
     def is_sunday(date_str: str) -> bool:
         y, m, d = map(int, date_str.split("-"))
         dt = date(y, m, d)
-        return dt.weekday() == 6  # Monday=0 .. Sunday=6
+        # ISO weekday: Monday=1 .. Sunday=7
+        return dt.isoweekday() == 7
 
     # Grupowanie per tydzień ISO (rok-tydzień) i liczenie nadgodzin
     for emp_id, days_map in emp_days.items():
