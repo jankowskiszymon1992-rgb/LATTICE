@@ -3,7 +3,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 const ElectricalTips = () => {
   return (
     <div className="space-y-3">
-      <Alert className="bg-yellow-50 border-yellow-200">
+      <Alert className="bg-card border-border">
         <AlertDescription className="text-xs">
           <p className="font-bold mb-1">Przekroje:</p>
           <p>1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95 mm²</p>
