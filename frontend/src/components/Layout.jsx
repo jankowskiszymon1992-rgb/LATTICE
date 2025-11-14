@@ -4,6 +4,7 @@ import { Users, Briefcase, Clock, LayoutDashboard, Zap, Wifi, WifiOff, Calculato
 
 const Layout = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [highContrast, setHighContrast] = useState(false);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -12,11 +13,23 @@ const Layout = () => {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
+    // Load high contrast preference
+    const saved = localStorage.getItem('highContrast') === 'true';
+    setHighContrast(saved);
+    if (saved) document.documentElement.classList.add('high-contrast');
+
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  const toggleHighContrast = () => {
+    const next = !highContrast;
+    setHighContrast(next);
+    localStorage.setItem('highContrast', String(next));
+    document.documentElement.classList.toggle('high-contrast', next);
+  };
 
   const navItems = [
     // BIZNES
@@ -62,6 +75,13 @@ const Layout = () => {
               </div>
             </div>
             <div className="flex items-center space-x-2">
+              <button
+                onClick={toggleHighContrast}
+                className={`px-3 py-1 rounded-md border text-sm transition-colors ${highContrast ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground/90 hover:bg-muted/70'}`}
+                title="Wysoki kontrast"
+              >
+                {highContrast ? 'Wysoki kontrast: ON' : 'Wysoki kontrast: OFF'}
+              </button>
               {isOnline ? (
                 <div className="flex items-center space-x-2 text-accent text-sm">
                   <Wifi className="h-4 w-4" />

@@ -76,6 +76,16 @@ code {
         --chart-4: 33 100% 50%;
         --chart-5: 120 61% 50%;
     }
+
+  /* High Contrast mode overrides */
+  :root.high-contrast {
+    --foreground: 216 33% 98%;     /* jaśniejszy tekst */
+    --muted-foreground: 214 19% 78%;
+    --border: 220 15% 22%;         /* wyraźniejsze obramowania */
+    --card: 220 18% 7%;            /* lekko jaśniejsza karta */
+    --muted: 220 15% 18%;          /* jaśniejszy header tabel */
+    --primary: 43 80% 58%;         /* nieco jaśniejsze złoto */
+  }
 }
 
 
@@ -146,4 +156,3 @@ code {
 .bg-white { background-color: hsl(var(--card)) !important; }
 .divide-gray-200 { border-color: hsl(var(--border)) !important; }
 .hover\:bg-gray-50:hover { background-color: hsl(var(--muted) / 0.35) !important; }
-
