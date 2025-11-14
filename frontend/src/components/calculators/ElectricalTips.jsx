@@ -27,10 +27,10 @@ const ElectricalTips = () => {
 
       <Alert className="bg-card border-border rounded-lg">
         <AlertDescription className="text-xs text-foreground">
-          <p className="font-bold mb-1">Obciążenia:</p>
-          <p>Gniazdko: 16A</p>
-          <p>Kuchenka: 32A</p>
-          <p>Bojler: 16A</p>
+          <p className="font-semibold mb-1 text-foreground">Obciążenia:</p>
+          <p className="text-foreground">Gniazdko: 16A</p>
+          <p className="text-foreground">Kuchenka: 32A</p>
+          <p className="text-foreground">Bojler: 16A</p>
         </AlertDescription>
       </Alert>
 
