@@ -317,7 +317,7 @@ const WorkHours = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                         {employee.employee_name}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-700">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-foreground/80">
                         {employee.total_hours}h
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold text-green-600">
