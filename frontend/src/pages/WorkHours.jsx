@@ -150,8 +150,8 @@ const WorkHours = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900">Godziny pracy</h2>
-          <p className="text-gray-600 mt-1">Rejestruj przepracowane godziny</p>
+          <h2 className="text-3xl font-bold text-foreground">Godziny pracy</h2>
+          <p className="text-muted-foreground mt-1">Rejestruj przepracowane godziny</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
           <DialogTrigger asChild>
