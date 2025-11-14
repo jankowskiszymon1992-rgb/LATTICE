@@ -367,7 +367,7 @@ const WorkHours = () => {
                         })}
                       </TableCell>
                       <TableCell>{entry.project?.title || 'Brak'}</TableCell>
-                      <TableCell className="text-gray-600">
+                      <TableCell className="text-muted-foreground">
                         {entry.project?.client?.name || 'Brak'}
                       </TableCell>
                       <TableCell className="text-center">
