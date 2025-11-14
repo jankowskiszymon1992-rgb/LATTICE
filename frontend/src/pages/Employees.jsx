@@ -236,10 +236,10 @@ const Employees = () => {
               <table className="w-full">
                 <thead className="bg-muted">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Imię</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stawka (zł/h)</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Notatki</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Akcje</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Imię</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Stawka (zł/h)</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Notatki</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase">Akcje</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
