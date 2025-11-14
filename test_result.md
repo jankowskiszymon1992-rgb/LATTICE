@@ -735,12 +735,12 @@ backend:
 
 test_plan:
   current_focus:
-    - "✅ PRZETESTOWANO: Package Tracking System - wszystkie główne endpointy działają poprawnie"
-    - "✅ ZWERYFIKOWANO: Parser emaili - kompletny kod dla wszystkich przewoźników"
-    - "✅ ZWERYFIKOWANO: APScheduler - uruchomiony i skanuje co 10 minut"
-    - "❌ DO KONFIGURACJI: Mail accounts - brak kont pocztowych dla scan-emails"
+    - "✅ PRZETESTOWANO: Payroll Settings Endpoints - GET/PUT działają poprawnie"
+    - "✅ PRZETESTOWANO: Employee Creation - tworzenie pracowników testowych działa"
+    - "✅ PRZETESTOWANO: Work Entries Creation - dodawanie wpisów godzin działa"
+    - "❌ WYMAGA NAPRAWY: Payroll Calculate - błędy w obliczeniach dni tygodnia i godzin"
   stuck_tasks: 
-    - "Package Tracking - Scan Emails Endpoint"
+    - "Payroll - Calculate Endpoint"
   test_all: false
   test_priority: "high_first"
   
