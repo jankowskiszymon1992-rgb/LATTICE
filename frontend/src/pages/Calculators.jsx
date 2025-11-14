@@ -19,8 +19,8 @@ const Calculators = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Basic Calculator */}
         <Card className="hover:shadow-xl transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100 border-b">
-            <CardTitle className="flex items-center space-x-2 text-blue-900">
+          <CardHeader className="bg-card border-b">
+            <CardTitle className="flex items-center space-x-2 text-foreground">
               <Calculator className="h-5 w-5" />
               <span className="text-base">Kalkulator Podstawowy</span>
             </CardTitle>
