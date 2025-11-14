@@ -744,9 +744,8 @@ test_plan:
     - "✅ PRZETESTOWANO: Payroll Settings Endpoints - GET/PUT działają poprawnie"
     - "✅ PRZETESTOWANO: Employee Creation - tworzenie pracowników testowych działa"
     - "✅ PRZETESTOWANO: Work Entries Creation - dodawanie wpisów godzin działa"
-    - "❌ WYMAGA NAPRAWY: Payroll Calculate - błędy w obliczeniach dni tygodnia i godzin"
-  stuck_tasks: 
-    - "Payroll - Calculate Endpoint"
+    - "✅ PRZETESTOWANO: Payroll Calculate - czysty test grudnia 2025 przeszedł pomyślnie"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
   
