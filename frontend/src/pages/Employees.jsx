@@ -242,12 +242,12 @@ const Employees = () => {
                     <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase">Akcje</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-border">
                   {employees.map((employee) => (
-                    <tr key={employee.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{employee.name}</td>
-                      <td className="px-4 py-3 text-sm text-gray-700">{employee.hourly_rate} zł</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{employee.notes || '-'}</td>
+                    <tr key={employee.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3 text-sm font-medium text-foreground">{employee.name}</td>
+                      <td className="px-4 py-3 text-sm text-foreground/80">{employee.hourly_rate} zł</td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">{employee.notes || '-'}</td>
                       <td className="px-4 py-3 text-right">
                         <Button
                           variant="ghost"
