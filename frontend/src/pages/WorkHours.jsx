@@ -276,7 +276,7 @@ const WorkHours = () => {
                 <Users className="h-5 w-5 mr-2 text-green-600" />
                 Godziny pracy pracowników
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-1">Podsumowanie godzin i zarobków za miesiąc</p>
+              <p className="text-sm text-muted-foreground mt-1">Podsumowanie godzin i zarobków za miesiąc</p>
             </div>
             <div className="flex items-center gap-2">
               <Label htmlFor="month-select" className="text-sm text-gray-600">Miesiąc:</Label>
