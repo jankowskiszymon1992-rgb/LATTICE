@@ -255,15 +255,14 @@ const WorkHours = () => {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <ClockIcon className="h-5 w-5 mr-2 text-blue-500" />
+            <CardTitle className="flex items-center text-foreground">
+              <ClockIcon className="h-5 w-5 mr-2 text-primary" />
               Liczba wpisów
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold text-gray-900">{summary.total_entries}</p>
-            <p className="text-sm text-gray-600 mt-1">zarejestrowanych
-</p>
+            <p className="text-4xl font-bold text-foreground">{summary.total_entries}</p>
+            <p className="text-sm text-muted-foreground mt-1">zarejestrowanych</p>
           </CardContent>
         </Card>
       </div>
