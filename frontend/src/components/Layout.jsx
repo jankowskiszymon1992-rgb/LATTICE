@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
-import { Users, Briefcase, Clock, LayoutDashboard, Zap, Wifi, WifiOff, Calculator, Camera, FileText, Mail, Bot, UserCog, DollarSign, Bell, TrendingUp, Brain, StickyNote, Timer, BellDot, FolderOpen } from 'lucide-react';
+import { Users, Briefcase, Clock, LayoutDashboard, Zap, Wifi, WifiOff, Calculator, Camera, FileText, Mail, Bot, UserCog, DollarSign, Bell, TrendingUp, Brain, StickyNote, Timer, BellDot, FolderOpen, Home } from 'lucide-react';
 
 const isMobileDevice = () => {
   const ua = navigator.userAgent || navigator.vendor || window.opera;
