@@ -472,6 +472,95 @@ def test_backend_health():
         print(f"❌ Backend health check failed: {str(e)}")
         return False
 
+def test_reminders_check_pending():
+    """Test GET /api/reminders/check/pending endpoint - verify structure {count, reminders[]}"""
+    print("\n=== Testing Reminders Check Pending Endpoint ===")
+    
+    url = f"{API_URL}/reminders/check/pending"
+    
+    try:
+        print(f"Sending GET request to: {url}")
+        
+        response = requests.get(url, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure - must have count and reminders fields
+            required_fields = ["count", "reminders"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify count is a number
+            count = response_data.get("count")
+            if not isinstance(count, int):
+                print(f"❌ Count field is not an integer. Got: {type(count)}")
+                return False
+            
+            # Verify reminders is a list
+            reminders = response_data.get("reminders")
+            if not isinstance(reminders, list):
+                print(f"❌ Reminders field is not a list. Got: {type(reminders)}")
+                return False
+            
+            # Verify count matches reminders list length
+            if count != len(reminders):
+                print(f"❌ Count mismatch. Count field: {count}, Reminders list length: {len(reminders)}")
+                return False
+            
+            print(f"✅ Response structure is correct: count={count}, reminders array length={len(reminders)}")
+            
+            # If there are reminders, verify their structure
+            if len(reminders) > 0:
+                print(f"📋 Found {len(reminders)} pending reminder(s):")
+                
+                for i, reminder in enumerate(reminders):
+                    # Verify reminder structure
+                    reminder_required_fields = ["id", "title", "reminder_date", "reminder_time"]
+                    missing_reminder_fields = [field for field in reminder_required_fields if field not in reminder]
+                    
+                    if missing_reminder_fields:
+                        print(f"❌ Reminder {i} missing fields: {missing_reminder_fields}")
+                        return False
+                    
+                    print(f"   Reminder {i+1}: '{reminder.get('title')}' on {reminder.get('reminder_date')} at {reminder.get('reminder_time')}")
+                    
+                    # Verify reminder has been marked as sent (endpoint should mark them as sent)
+                    if reminder.get("sent") is not True:
+                        print(f"⚠️  Reminder {i} sent status: {reminder.get('sent')} (should be True after retrieval)")
+                
+            else:
+                print("📋 No pending reminders found (empty state - this is normal)")
+            
+            print("✅ GET /api/reminders/check/pending endpoint working correctly")
+            print("✅ Reminders functionality is working after notification changes")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except requests.exceptions.Timeout:
+        print("❌ Request timed out (15s)")
+        return False
+    except requests.exceptions.ConnectionError:
+        print("❌ Connection error - backend may not be running")
+        return False
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
 def test_create_marek_testowy():
     """Test creating Marek Testowy employee for new functionality tests"""
     print("\n=== Testing Create Marek Testowy Employee ===")
