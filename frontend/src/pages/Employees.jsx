@@ -228,9 +228,9 @@ const Employees = () => {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-gray-500 text-center py-4">Ładowanie...</p>
+            <p className="text-muted-foreground text-center py-4">Ładowanie...</p>
           ) : employees.length === 0 ? (
-            <p className="text-gray-500 text-center py-4">Brak pracowników. Dodaj pierwszego pracownika.</p>
+            <p className="text-muted-foreground text-center py-4">Brak pracowników. Dodaj pierwszego pracownika.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -290,21 +290,21 @@ const Employees = () => {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-gray-500 text-center py-4">Ładowanie...</p>
+            <p className="text-muted-foreground text-center py-4">Ładowanie...</p>
           ) : workEntries.length === 0 ? (
-            <p className="text-gray-500 text-center py-4">Brak wpisów. Dodaj pierwszy wpis godzin pracy.</p>
+            <p className="text-muted-foreground text-center py-4">Brak wpisów. Dodaj pierwszy wpis godzin pracy.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Imię</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dzień</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Godziny</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Stawka (zł/h)</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Wynik (zł)</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Notatki</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Akcje</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Imię</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Dzień</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase">Godziny</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase">Stawka (zł/h)</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase">Wynik (zł)</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase">Notatki</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground uppercase">Akcje</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -430,7 +430,7 @@ const Employees = () => {
                 </SelectTrigger>
                 <SelectContent position="popper" sideOffset={5}>
                   {employees.length === 0 ? (
-                    <div className="px-2 py-1 text-sm text-gray-500">Brak pracowników</div>
+                    <div className="px-2 py-1 text-sm text-muted-foreground">Brak pracowników</div>
                   ) : (
                     employees.map((employee) => (
                       <SelectItem key={employee.id} value={employee.id}>
