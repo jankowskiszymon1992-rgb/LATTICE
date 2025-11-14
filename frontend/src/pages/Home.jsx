@@ -15,7 +15,7 @@ const Home = () => {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="gates" className="flex items-center gap-2"><Gate className="h-4 w-4" /> Bramy</TabsTrigger>
+          <TabsTrigger value="gates" className="flex items-center gap-2"><Fence className="h-4 w-4" /> Bramy</TabsTrigger>
           <TabsTrigger value="cameras" className="flex items-center gap-2"><Camera className="h-4 w-4" /> Kamery</TabsTrigger>
           <TabsTrigger value="lights" className="flex items-center gap-2"><Lightbulb className="h-4 w-4" /> Światła</TabsTrigger>
           <TabsTrigger value="sensors" className="flex items-center gap-2"><Activity className="h-4 w-4" /> Czujniki</TabsTrigger>
