@@ -70,6 +70,9 @@ const Layout = () => {
     { to: '/time-center', icon: Timer, label: 'Centrum Czasu', section: 'narzędzia' },
     { to: '/notifications', icon: BellDot, label: 'Powiadomienia', section: 'narzędzia' },
     { to: '/my-files', icon: FolderOpen, label: 'Moje Pliki', section: 'narzędzia' },
+
+    // DOM
+    { to: '/home', icon: FolderOpen, label: 'Dom', section: 'dom' },
   ];
 
   return (
