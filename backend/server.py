@@ -797,6 +797,7 @@ class PayrollSettingsUpdate(BaseModel):
 
 class PayrollCalculateRequest(BaseModel):
     month: str  # YYYY-MM
+    employee_ids: Optional[List[str]] = None  # opcjonalny filtr pracowników
 
 
 def _round_to_increment(value: float, inc: float) -> float:
