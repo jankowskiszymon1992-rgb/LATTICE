@@ -97,8 +97,8 @@ const Calculators = () => {
 
         {/* Electrical Tips */}
         <Card className="hover:shadow-xl transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-indigo-50 to-indigo-100 border-b">
-            <CardTitle className="flex items-center space-x-2 text-indigo-900">
+          <CardHeader className="bg-card border-b">
+            <CardTitle className="flex items-center space-x-2 text-foreground">
               <Lightbulb className="h-5 w-5" />
               <span className="text-base">Wskazówki i Normy</span>
             </CardTitle>
