@@ -691,6 +691,32 @@ frontend:
         comment: "✅ PRZETESTOWANO 2025-10-26: AI Assistant używa POPRAWNYCH DAT w polskiej strefie czasowej (UTC+1). WSZYSTKIE 4 TESTY PRZESZŁY POMYŚLNIE: TEST 1 ✅ AI rozpoznaje 'dzisiaj' i używa poprawnej daty (2025-10-26), TEST 2 ✅ AI rozpoznaje 'wczoraj' i używa poprawnej daty (2025-10-25), TEST 3 ✅ Wpisy w bazie mają poprawne daty, TEST 4 ✅ AI używa dzisiejszej daty jako domyślnej. KRYTYCZNE: AI poprawnie oblicza daty używając poland_tz = timezone(timedelta(hours=1)) w linii 1658 server.py. Kod używa current_date = datetime.now(poland_tz).strftime('%Y-%m-%d') dla 'dzisiaj' i yesterday = (datetime.now(poland_tz) - timedelta(days=1)).strftime('%Y-%m-%d') dla 'wczoraj'. Backend URL: https://elektron-biz.preview.emergentagent.com"
 
 metadata:
+
+backend:
+  - task: "Payroll - Settings Endpoints (GET/PUT)"
+    implemented: true
+    working: "NA"
+    file: "/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Dodano modele PayrollSettings/PayrollSettingsUpdate oraz endpointy GET /api/payroll/settings i PUT /api/payroll/settings. Domyślne zasady: daily 8h, weekly 40h, mnożniki: dobowe/tygodniowe 1.5, niedziela/święto/noc 2.0, noc 21–7, zaokrąglanie 0.25h. Zapisywane w kolekcji payroll_settings (id='default')."
+  - task: "Payroll - Calculate Endpoint"
+    implemented: true
+    working: "NA"
+    file: "/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Dodano POST /api/payroll/calculate (body {month: 'YYYY-MM'}). Liczy per pracownik: godziny base, overtime_daily (>8h/dzień), overtime_weekly (bazowe >40h/tydz.), sunday; oraz płace: base (za wszystkie godz.), + dodatki (daily/weekly/sunday). Zasada niedublowania: godziny niedzielne nie wchodzą do dobowych/tygodniowych. Zwraca także summary globalne. MVP – holiday/night = 0 (pola przygotowane)."
+
+
   created_by: "main_agent"
   version: "1.0"
   test_sequence: 5
