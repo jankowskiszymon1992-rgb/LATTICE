@@ -721,6 +721,9 @@ backend:
       - working: false
         agent: "testing"
         comment: "❌ PAYROLL CALCULATE ENDPOINT MA BŁĘDY W OBLICZENIACH: POST /api/payroll/calculate zwraca status 200 i poprawną strukturę, ale obliczenia są nieprawidłowe. PROBLEM 1: Błędna identyfikacja dni tygodnia - system traktuje 2025-11-02 (sobota) jako niedzielę dla obu pracowników. PROBLEM 2: Nieprawidłowe obliczenia godzin - Jan: otrzymał base=37h, daily_ot=4h, sunday=9h zamiast oczekiwanych base=40h, daily_ot=5h, sunday=5h. Marek: otrzymał base=32h, daily_ot=8h, sunday=10h zamiast oczekiwanych base=40h, daily_ot=10h, sunday=0h. PROBLEM 3: Funkcja is_sunday() w server.py (linia ~900) prawdopodobnie ma błąd w logice identyfikacji niedzieli. Wymaga naprawy algorytmu kalkulacji payroll."
+      - working: false
+        agent: "testing"
+        comment: "❌ PAYROLL RETEST FAILED 2025-11-14: Po poprawce is_sunday() nadal występują błędy w obliczeniach. PROBLEM 1: Duplikowanie wpisów - system agreguje istniejące wpisy z poprzednich testów powodując nieprawidłowe sumy (Jan: 100h zamiast 50h). PROBLEM 2: Błędny próg daily_hours_threshold=7.0 zamiast 8.0 w ustawieniach. PROBLEM 3: Nieprawidłowe obliczenia - Jan: base=42h, daily_ot=44h, sunday=14h (oczekiwane: base=40h, daily_ot=5h, sunday=5h). Marek: base=35h, daily_ot=15h (oczekiwane: base=40h, daily_ot=10h). PROBLEM 4: System nie czyści starych danych testowych przed kalkulacją. Wymaga naprawy logiki agregacji i ustawień domyślnych."
 
 
   created_by: "main_agent"
