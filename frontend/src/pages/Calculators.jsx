@@ -84,8 +84,8 @@ const Calculators = () => {
 
         {/* Power Calculator */}
         <Card className="hover:shadow-xl transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-orange-50 to-orange-100 border-b">
-            <CardTitle className="flex items-center space-x-2 text-orange-900">
+          <CardHeader className="bg-card border-b">
+            <CardTitle className="flex items-center space-x-2 text-foreground">
               <Power className="h-5 w-5" />
               <span className="text-base">Kalkulator Mocy</span>
             </CardTitle>
