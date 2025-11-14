@@ -58,8 +58,8 @@ const Calculators = () => {
 
         {/* Breaker Calculator */}
         <Card className="hover:shadow-xl transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-green-50 to-green-100 border-b">
-            <CardTitle className="flex items-center space-x-2 text-green-900">
+          <CardHeader className="bg-card border-b">
+            <CardTitle className="flex items-center space-x-2 text-foreground">
               <Shield className="h-5 w-5" />
               <span className="text-base">Dobór Bezpieczników</span>
             </CardTitle>
