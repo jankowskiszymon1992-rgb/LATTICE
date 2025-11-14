@@ -237,7 +237,7 @@ const TimeCenter = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+        <h2 className="text-3xl font-bold text-foreground flex items-center gap-2">
           <Clock className="h-8 w-8 text-blue-600" />
           Centrum Czasu
         </h2>
