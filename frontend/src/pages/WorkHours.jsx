@@ -279,7 +279,7 @@ const WorkHours = () => {
               <p className="text-sm text-muted-foreground mt-1">Podsumowanie godzin i zarobków za miesiąc</p>
             </div>
             <div className="flex items-center gap-2">
-              <Label htmlFor="month-select" className="text-sm text-gray-600">Miesiąc:</Label>
+              <Label htmlFor="month-select" className="text-sm text-muted-foreground">Miesiąc:</Label>
               <Input
                 id="month-select"
                 type="month"
