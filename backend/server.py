@@ -759,6 +759,294 @@ async def delete_work_entry(entry_id: str):
     return {"message": "Wpis usunięty pomyślnie"}
 
 
+# ============= PAYROLL SETTINGS & CALCULATION =============
+
+from typing import Dict
+
+class PayrollSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: "default")
+    pay_frequency: str = "monthly"  # monthly | biweekly | weekly
+    daily_hours_threshold: float = 8.0
+    weekly_hours_threshold: float = 40.0
+    overtime_multiplier_daily: float = 1.5
+    overtime_multiplier_weekly: float = 1.5
+    sunday_multiplier: float = 2.0
+    holiday_multiplier: float = 2.0
+    night_multiplier: float = 2.0
+    night_hours_start: int = 21
+    night_hours_end: int = 7
+    rounding_increment_hours: float = 0.25
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PayrollSettingsUpdate(BaseModel):
+    pay_frequency: Optional[str] = None
+    daily_hours_threshold: Optional[float] = None
+    weekly_hours_threshold: Optional[float] = None
+    overtime_multiplier_daily: Optional[float] = None
+    overtime_multiplier_weekly: Optional[float] = None
+    sunday_multiplier: Optional[float] = None
+    holiday_multiplier: Optional[float] = None
+    night_multiplier: Optional[float] = None
+    night_hours_start: Optional[int] = None
+    night_hours_end: Optional[int] = None
+    rounding_increment_hours: Optional[float] = None
+
+
+class PayrollCalculateRequest(BaseModel):
+    month: str  # YYYY-MM
+
+
+def _round_to_increment(value: float, inc: float) -> float:
+    if inc and inc > 0:
+        return round(value / inc) * inc
+    return value
+
+
+async def _get_or_create_payroll_settings() -> PayrollSettings:
+    existing = await db.payroll_settings.find_one({"id": "default"}, {"_id": 0})
+    if existing:
+        return PayrollSettings(**deserialize_doc(existing))
+    # Create default
+    defaults = PayrollSettings().model_dump()
+    await db.payroll_settings.insert_one(serialize_doc(defaults))
+    return PayrollSettings(**defaults)
+
+
+@api_router.get("/payroll/settings", response_model=PayrollSettings)
+async def get_payroll_settings():
+    settings = await _get_or_create_payroll_settings()
+    return settings
+
+
+@api_router.put("/payroll/settings", response_model=PayrollSettings)
+async def update_payroll_settings(update: PayrollSettingsUpdate):
+    settings = await _get_or_create_payroll_settings()
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.payroll_settings.update_one({"id": settings.id}, {"$set": update_data})
+    new_settings = await db.payroll_settings.find_one({"id": settings.id}, {"_id": 0})
+    return PayrollSettings(**deserialize_doc(new_settings))
+
+
+@api_router.post("/payroll/calculate")
+async def calculate_payroll(req: PayrollCalculateRequest):
+    """Oblicz payroll dla danego miesiąca (YYYY-MM) na podstawie EmployeeWorkEntry.
+    Zasada niedublowania: godziny niedzielne nie są liczone jako dobowe/tygodniowe.
+    Weekly overtime liczone na sumie bazowych godzin (po odjęciu dobowych nadgodzin) > weekly_threshold.
+    """
+    month = req.month
+    if not re.match(r"^\d{4}-\d{2}$", month or ""):
+        raise HTTPException(status_code=400, detail="Nieprawidłowy format miesiąca. Użyj YYYY-MM")
+
+    settings = await _get_or_create_payroll_settings()
+
+    # Pobierz pracowników
+    employees_list = await db.employees.find({}, {"_id": 0}).to_list(None)
+    employees: Dict[str, dict] = {e["id"]: e for e in employees_list}
+
+    # Pobierz wpisy godzin pracowników w danym miesiącu
+    entries = await db.employee_work_entries.find({"date": {"$regex": f"^{month}"}}, {"_id": 0}).to_list(None)
+
+    # Grupowanie per pracownik
+    results = {}
+
+    # Przygotuj strukturę bazową per pracownik
+    def base_employee_result(emp):
+        return {
+            "employee_id": emp.get("id"),
+            "employee_name": emp.get("name"),
+            "hourly_rate": emp.get("hourly_rate", 0.0),
+            "hours": {
+                "base": 0.0,
+                "overtime_daily": 0.0,
+                "overtime_weekly": 0.0,
+                "sunday": 0.0,
+                "holiday": 0.0,
+                "night": 0.0,
+                "total": 0.0,
+            },
+            "pay": {
+                "base": 0.0,  # płaca podstawowa za wszystkie godziny (w tym nadgodziny)
+                "overtime_daily_extra": 0.0,
+                "overtime_weekly_extra": 0.0,
+                "sunday_extra": 0.0,
+                "holiday_extra": 0.0,
+                "night_extra": 0.0,
+                "total": 0.0,
+            },
+            "days": []  # lista dni z rozbiciem
+        }
+
+    # Zbierz dni per pracownik: {emp_id: {date: total_hours}}
+    from collections import defaultdict
+    emp_days = defaultdict(lambda: defaultdict(float))
+
+    for en in entries:
+        emp_id = en.get("employee_id")
+        if emp_id not in employees:
+            # pomiń usuniętych/nieznanych pracowników
+            continue
+        hrs = float(en.get("hours", 0) or 0)
+        hrs = _round_to_increment(hrs, settings.rounding_increment_hours)
+        d = en.get("date")  # YYYY-MM-DD
+        if not (isinstance(d, str) and len(d) == 10):
+            continue
+        emp_days[emp_id][d] += hrs
+
+    # Pomocnicze: sprawdź czy dzień to niedziela
+    def is_sunday(date_str: str) -> bool:
+        y, m, d = map(int, date_str.split("-"))
+        dt = date(y, m, d)
+        return dt.weekday() == 6  # Monday=0 .. Sunday=6
+
+    # Grupowanie per tydzień ISO (rok-tydzień) i liczenie nadgodzin
+    for emp_id, days_map in emp_days.items():
+        emp = employees[emp_id]
+        res = base_employee_result(emp)
+
+        # Najpierw rozbij na dni: policz daily overtime i sunday
+        # Jednocześnie buduj selekcję tygodniową tylko z bazowych godzin (bez niedzieli i bez daily overtime)
+        weekly_bases = defaultdict(float)  # key: (iso_year, iso_week) -> base_hours_sum
+        weekly_day_records = defaultdict(list)  # keep days per week for later adjustments in days list
+
+        for d, hours in sorted(days_map.items()):
+            y, m, dd = map(int, d.split("-"))
+            dt = date(y, m, dd)
+            iso_year, iso_week, _ = dt.isocalendar()
+
+            if is_sunday(d):
+                sunday_hours = hours
+                res["hours"]["sunday"] += sunday_hours
+                res["days"].append({
+                    "date": d,
+                    "hours": hours,
+                    "base": 0.0,
+                    "overtime_daily": 0.0,
+                    "overtime_weekly": 0.0,
+                    "sunday": sunday_hours,
+                    "holiday": 0.0,
+                    "night": 0.0,
+                })
+                continue
+
+            # Daily
+            daily_ot = max(0.0, hours - (settings.daily_hours_threshold or 8.0))
+            daily_base = max(0.0, hours - daily_ot)
+
+            res["hours"]["overtime_daily"] += daily_ot
+            res["hours"]["base"] += daily_base
+
+            weekly_bases[(iso_year, iso_week)] += daily_base
+            weekly_day_records[(iso_year, iso_week)].append({
+                "date": d,
+                "hours": hours,
+                "base": daily_base,
+                "overtime_daily": daily_ot,
+                "overtime_weekly": 0.0,
+                "sunday": 0.0,
+                "holiday": 0.0,
+                "night": 0.0,
+            })
+
+        # Teraz policz weekly overtime na podstawie zsumowanych bazowych godzin (bez niedzieli i bez daily OT)
+        weekly_threshold = settings.weekly_hours_threshold or 40.0
+        for week_key, base_sum in weekly_bases.items():
+            weekly_ot = max(0.0, base_sum - weekly_threshold)
+            if weekly_ot > 0:
+                # Odejmij weekly_ot z base i dodaj do overtime_weekly
+                res["hours"]["base"] -= weekly_ot
+                res["hours"]["overtime_weekly"] += weekly_ot
+
+                # Rozdziel weekly_ot po dniach tygodnia (od końca tygodnia wstecz)
+                remaining = weekly_ot
+                for day_rec in sorted(weekly_day_records[week_key], key=lambda x: x["date"], reverse=True):
+                    if remaining <= 0:
+                        break
+                    reducible = min(day_rec["base"], remaining)
+                    if reducible > 0:
+                        day_rec["base"] -= reducible
+                        day_rec["overtime_weekly"] += reducible
+                        remaining -= reducible
+
+        # Zapisz zaktualizowane rekordy dni (w tym niedziele które dodaliśmy wcześniej)
+        # Najpierw te z weekly_day_records
+        for week_key in sorted(weekly_day_records.keys()):
+            for day_rec in sorted(weekly_day_records[week_key], key=lambda x: x["date"]):
+                res["days"].append(day_rec)
+
+        # Sumy total hours
+        res["hours"]["total"] = sum([
+            res["hours"]["base"],
+            res["hours"]["overtime_daily"],
+            res["hours"]["overtime_weekly"],
+            res["hours"]["sunday"],
+            res["hours"]["holiday"],
+            res["hours"]["night"],
+        ])
+
+        # Oblicz płace
+        rate = float(res["hourly_rate"] or 0)
+        base_pay = res["hours"]["total"] * rate  # podstawa za wszystkie godziny
+        daily_extra = res["hours"]["overtime_daily"] * rate * max(0.0, (settings.overtime_multiplier_daily or 1.5) - 1.0)
+        weekly_extra = res["hours"]["overtime_weekly"] * rate * max(0.0, (settings.overtime_multiplier_weekly or 1.5) - 1.0)
+        sunday_extra = res["hours"]["sunday"] * rate * max(0.0, (settings.sunday_multiplier or 2.0) - 1.0)
+        holiday_extra = res["hours"]["holiday"] * rate * max(0.0, (settings.holiday_multiplier or 2.0) - 1.0)
+        night_extra = res["hours"]["night"] * rate * max(0.0, (settings.night_multiplier or 2.0) - 1.0)
+
+        total_pay = base_pay + daily_extra + weekly_extra + sunday_extra + holiday_extra + night_extra
+
+        res["pay"].update({
+            "base": round(base_pay, 2),
+            "overtime_daily_extra": round(daily_extra, 2),
+            "overtime_weekly_extra": round(weekly_extra, 2),
+            "sunday_extra": round(sunday_extra, 2),
+            "holiday_extra": round(holiday_extra, 2),
+            "night_extra": round(night_extra, 2),
+            "total": round(total_pay, 2),
+        })
+
+        # Zaokrąglij godziny do dwóch miejsc
+        for k in list(res["hours"].keys()):
+            res["hours"][k] = round(float(res["hours"][k]), 2)
+
+        results[emp_id] = res
+
+    # Zbuduj listę wyników i podsumowanie globalne
+    employees_results = list(results.values())
+
+    summary = {
+        "employees_count": len(employees_results),
+        "hours": {
+            "base": round(sum(e["hours"]["base"] for e in employees_results), 2),
+            "overtime_daily": round(sum(e["hours"]["overtime_daily"] for e in employees_results), 2),
+            "overtime_weekly": round(sum(e["hours"]["overtime_weekly"] for e in employees_results), 2),
+            "sunday": round(sum(e["hours"]["sunday"] for e in employees_results), 2),
+            "holiday": round(sum(e["hours"]["holiday"] for e in employees_results), 2),
+            "night": round(sum(e["hours"]["night"] for e in employees_results), 2),
+            "total": round(sum(e["hours"]["total"] for e in employees_results), 2),
+        },
+        "pay": {
+            "base": round(sum(e["pay"]["base"] for e in employees_results), 2),
+            "overtime_daily_extra": round(sum(e["pay"]["overtime_daily_extra"] for e in employees_results), 2),
+            "overtime_weekly_extra": round(sum(e["pay"]["overtime_weekly_extra"] for e in employees_results), 2),
+            "sunday_extra": round(sum(e["pay"]["sunday_extra"] for e in employees_results), 2),
+            "holiday_extra": round(sum(e["pay"]["holiday_extra"] for e in employees_results), 2),
+            "night_extra": round(sum(e["pay"]["night_extra"] for e in employees_results), 2),
+            "total": round(sum(e["pay"]["total"] for e in employees_results), 2),
+        }
+    }
+
+    return {
+        "month": month,
+        "settings": PayrollSettings(**settings.model_dump()),
+        "employees": employees_results,
+        "summary": summary
+    }
+
+
 # ============= VOICE WORK ENTRY (WITH LLM PARSING) =============
 
 @api_router.post("/employee-work-entries/voice")
