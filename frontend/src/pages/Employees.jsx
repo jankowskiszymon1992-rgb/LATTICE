@@ -224,7 +224,7 @@ const Employees = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Lista pracowników</CardTitle>
+          <CardTitle className="text-foreground">Lista pracowników</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
