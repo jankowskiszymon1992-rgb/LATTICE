@@ -64,12 +64,10 @@ const TimeCenter = () => {
             setTimerRunning(false);
             playAlarmSound();
             toast.success('⏰ Timer zakończony!');
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification('Timer zakończony!', {
-                body: 'Czas minął!',
-                icon: '/logo.png'
-              });
-            }
+            showNotification('Timer zakończony!', {
+              body: 'Czas minął!',
+              tag: 'timer-finished'
+            });
           } else {
             setTimerMinutes(timerMinutes - 1);
             setTimerSeconds(59);
