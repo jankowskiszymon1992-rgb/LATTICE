@@ -24,6 +24,8 @@ import Notifications from './pages/Notifications';
 import MyFiles from './pages/MyFiles';
 import ProjectShare from './pages/ProjectShare';
 import Layout from './components/Layout';
+import Home from './pages/Home';
+
 import InstallPWA from './components/InstallPWA';
 import { requestNotificationPermission, startReminderService, scheduleDailyReportReminder, startRemindersCheckService } from './utils/notifications';
 
