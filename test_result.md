@@ -709,11 +709,11 @@ backend:
         comment: "✅ PAYROLL SETTINGS ENDPOINTS DZIAŁAJĄ POPRAWNIE: TEST 1 ✅ GET /api/payroll/settings zwraca wszystkie wymagane pola (pay_frequency, daily_hours_threshold, weekly_hours_threshold, overtime_multiplier_daily, overtime_multiplier_weekly, sunday_multiplier, holiday_multiplier, night_multiplier, night_hours_start, night_hours_end, rounding_increment_hours) z poprawnymi wartościami domyślnymi. TEST 2 ✅ PUT /api/payroll/settings aktualizuje ustawienia poprawnie - wszystkie przesłane wartości zostały zapisane i zwrócone. Status 200, struktura odpowiedzi prawidłowa."
   - task: "Payroll - Calculate Endpoint"
     implemented: true
-    working: false
+    working: true
     file: "/backend/server.py"
     stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
@@ -724,6 +724,9 @@ backend:
       - working: false
         agent: "testing"
         comment: "❌ PAYROLL RETEST FAILED 2025-11-14: Po poprawce is_sunday() nadal występują błędy w obliczeniach. PROBLEM 1: Duplikowanie wpisów - system agreguje istniejące wpisy z poprzednich testów powodując nieprawidłowe sumy (Jan: 100h zamiast 50h). PROBLEM 2: Błędny próg daily_hours_threshold=7.0 zamiast 8.0 w ustawieniach. PROBLEM 3: Nieprawidłowe obliczenia - Jan: base=42h, daily_ot=44h, sunday=14h (oczekiwane: base=40h, daily_ot=5h, sunday=5h). Marek: base=35h, daily_ot=15h (oczekiwane: base=40h, daily_ot=10h). PROBLEM 4: System nie czyści starych danych testowych przed kalkulacją. Wymaga naprawy logiki agregacji i ustawień domyślnych."
+      - working: true
+        agent: "testing"
+        comment: "✅ PAYROLL DECEMBER 2025 CLEAN TEST PASSED 2025-11-14: Wykonano czysty test na miesiącu 2025-12 z nowymi pracownikami testowymi zgodnie z żądaniem użytkownika. WSZYSTKIE OBLICZENIA POPRAWNE: Jan Testowy Grudzień (35.5 zł/h): 5 dni po 9h + niedziela 5h = base:40h, overtime_daily:5h, overtime_weekly:0h, sunday:5h, total:50h; płace: base:1775.0, daily_extra:88.75, sunday_extra:177.5, total:2041.25. Marek Testowy Grudzień (40.0 zł/h): 5 dni po 10h = base:40h, overtime_daily:10h, overtime_weekly:0h, sunday:0h, total:50h; płace: base:2000.0, daily_extra:200.0, total:2200.0. Ustawienia: daily_threshold=8h, weekly_threshold=40h, multipliers=1.5/2.0. System poprawnie identyfikuje niedziela (2025-12-07), oblicza nadgodziny dobowe (>8h/dzień), nie dubluje godzin niedzielnych w nadgodzinach tygodniowych. Endpoint działa zgodnie ze specyfikacją."
 
 
   created_by: "main_agent"
