@@ -210,7 +210,7 @@ const Employees = () => {
     <div className="max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+          <h2 className="text-3xl font-bold text-foreground flex items-center gap-2">
             <Users className="h-8 w-8 text-blue-600" />
             Pracownicy
           </h2>
