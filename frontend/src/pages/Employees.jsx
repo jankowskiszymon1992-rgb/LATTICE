@@ -314,12 +314,12 @@ const Employees = () => {
                       <td className="px-4 py-3 text-sm text-gray-700">
                         {new Date(entry.date).toLocaleDateString('pl-PL')}
                       </td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-700">{entry.hours}h</td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-700">{entry.hourly_rate} zł</td>
-                      <td className="px-4 py-3 text-sm text-right font-semibold text-green-600">
+                      <td className="px-4 py-3 text-sm text-right text-foreground/80">{entry.hours}h</td>
+                      <td className="px-4 py-3 text-sm text-right text-foreground/80">{entry.hourly_rate} zł</td>
+                      <td className="px-4 py-3 text-sm text-right font-semibold text-green-500">
                         {entry.total_earnings.toFixed(2)} zł
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-600">{entry.notes || '-'}</td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">{entry.notes || '-'}</td>
                       <td className="px-4 py-3 text-right">
                         <Button
                           variant="ghost"
