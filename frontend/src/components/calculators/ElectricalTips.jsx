@@ -10,7 +10,7 @@ const ElectricalTips = () => {
         </AlertDescription>
       </Alert>
       
-      <Alert className="bg-blue-50 border-blue-200">
+      <Alert className="bg-card border-border rounded-lg">
         <AlertDescription className="text-xs text-foreground">
           <p className="font-bold mb-1">Bezpieczniki:</p>
           <p>6, 10, 13, 16, 20, 25, 32, 40, 50, 63 A</p>
