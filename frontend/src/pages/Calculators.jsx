@@ -32,8 +32,8 @@ const Calculators = () => {
 
         {/* Wire Calculator */}
         <Card className="hover:shadow-xl transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-yellow-50 to-yellow-100 border-b">
-            <CardTitle className="flex items-center space-x-2 text-yellow-900">
+          <CardHeader className="bg-card border-b">
+            <CardTitle className="flex items-center space-x-2 text-foreground">
               <Cable className="h-5 w-5" />
               <span className="text-base">Dobór Przewodów</span>
             </CardTitle>
