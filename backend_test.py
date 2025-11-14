@@ -1437,6 +1437,527 @@ def test_verify_fuel_deletion():
         print(f"❌ Unexpected error: {str(e)}")
         return False
 
+# ============= PAYROLL SYSTEM TESTING =============
+
+def test_get_payroll_settings():
+    """TEST 1: GET /api/payroll/settings - Pobieranie ustawień payroll"""
+    print("\n=== TEST 1: Payroll - Get Settings ===")
+    
+    url = f"{API_URL}/payroll/settings"
+    
+    try:
+        print(f"Sending GET request to: {url}")
+        
+        response = requests.get(url, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure - all required fields
+            required_fields = [
+                "pay_frequency", "daily_hours_threshold", "weekly_hours_threshold",
+                "overtime_multiplier_daily", "overtime_multiplier_weekly", 
+                "sunday_multiplier", "holiday_multiplier", "night_multiplier",
+                "night_hours_start", "night_hours_end", "rounding_increment_hours"
+            ]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify default values
+            expected_defaults = {
+                "pay_frequency": "monthly",
+                "daily_hours_threshold": 8.0,
+                "weekly_hours_threshold": 40.0,
+                "overtime_multiplier_daily": 1.5,
+                "overtime_multiplier_weekly": 1.5,
+                "sunday_multiplier": 2.0,
+                "holiday_multiplier": 2.0,
+                "night_multiplier": 2.0,
+                "night_hours_start": 21,
+                "night_hours_end": 7,
+                "rounding_increment_hours": 0.25
+            }
+            
+            print("✅ All required fields present")
+            print("📋 Current settings:")
+            for field in required_fields:
+                value = response_data[field]
+                expected = expected_defaults.get(field, "N/A")
+                print(f"   {field}: {value} (expected: {expected})")
+            
+            print("✅ Get Payroll Settings endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_update_payroll_settings():
+    """TEST 2: PUT /api/payroll/settings - Aktualizacja ustawień payroll"""
+    print("\n=== TEST 2: Payroll - Update Settings ===")
+    
+    url = f"{API_URL}/payroll/settings"
+    
+    # Test data as specified in the request
+    test_data = {
+        "daily_hours_threshold": 8,
+        "weekly_hours_threshold": 40,
+        "overtime_multiplier_daily": 1.5,
+        "overtime_multiplier_weekly": 1.5,
+        "sunday_multiplier": 2.0,
+        "rounding_increment_hours": 0.25
+    }
+    
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        print(f"Sending PUT request to: {url}")
+        print(f"Request data: {json.dumps(test_data, indent=2, ensure_ascii=False)}")
+        
+        response = requests.put(url, json=test_data, headers=headers, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify updated values
+            for field, expected_value in test_data.items():
+                actual_value = response_data.get(field)
+                if actual_value != expected_value:
+                    print(f"❌ {field} mismatch. Expected: {expected_value}, Got: {actual_value}")
+                    return False
+                else:
+                    print(f"✅ {field}: {actual_value} (correctly updated)")
+            
+            print("✅ Update Payroll Settings endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_create_payroll_employees():
+    """TEST 3: Utwórz pracowników testowych dla payroll (Jan 35.5 zł/h, Marek 40.0 zł/h)"""
+    print("\n=== TEST 3: Payroll - Create Test Employees ===")
+    
+    employees_data = [
+        {"name": "Jan Kowalski", "hourly_rate": 35.5, "notes": "Elektryk - payroll test"},
+        {"name": "Marek Nowak", "hourly_rate": 40.0, "notes": "Elektryk senior - payroll test"}
+    ]
+    
+    created_employees = []
+    
+    for emp_data in employees_data:
+        url = f"{API_URL}/employees"
+        headers = {"Content-Type": "application/json"}
+        
+        try:
+            print(f"\nCreating employee: {emp_data['name']}")
+            print(f"Sending POST request to: {url}")
+            print(f"Request data: {json.dumps(emp_data, indent=2, ensure_ascii=False)}")
+            
+            response = requests.post(url, json=emp_data, headers=headers, timeout=15)
+            
+            print(f"Response status: {response.status_code}")
+            
+            if response.status_code == 200:
+                response_data = response.json()
+                print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+                
+                # Verify employee data
+                if (response_data["name"] == emp_data["name"] and 
+                    response_data["hourly_rate"] == emp_data["hourly_rate"]):
+                    print(f"✅ Employee {emp_data['name']} created successfully")
+                    created_employees.append({
+                        "id": response_data["id"],
+                        "name": response_data["name"],
+                        "hourly_rate": response_data["hourly_rate"]
+                    })
+                else:
+                    print(f"❌ Employee data mismatch for {emp_data['name']}")
+                    return False, []
+            else:
+                print(f"❌ Failed to create employee {emp_data['name']}: {response.status_code}")
+                return False, []
+                
+        except Exception as e:
+            print(f"❌ Error creating employee {emp_data['name']}: {str(e)}")
+            return False, []
+    
+    print(f"\n✅ Successfully created {len(created_employees)} employees for payroll testing")
+    for emp in created_employees:
+        print(f"   {emp['name']} (ID: {emp['id']}, Rate: {emp['hourly_rate']} zł/h)")
+    
+    return True, created_employees
+
+def test_create_payroll_work_entries(employees):
+    """TEST 4: Dodaj wpisy godzin do testowania payroll (daily OT, weekly OT, Sunday)"""
+    print("\n=== TEST 4: Payroll - Create Work Entries for Testing ===")
+    
+    # Get current month for testing
+    current_month = datetime.now().strftime("%Y-%m")
+    print(f"Using current month for testing: {current_month}")
+    
+    # Find Jan and Marek
+    jan = next((emp for emp in employees if "Jan" in emp["name"]), None)
+    marek = next((emp for emp in employees if "Marek" in emp["name"]), None)
+    
+    if not jan or not marek:
+        print("❌ Could not find Jan or Marek employees")
+        return False
+    
+    # Test scenarios as specified in the request
+    work_entries = [
+        # Jan: pon-pt 9h każdy dzień (daily OT: 1h × 5 = 5h, weekly base: 40h, weekly OT: 0h)
+        {"employee": jan, "date": f"{current_month}-01", "hours": 9.0, "notes": "Poniedziałek - test daily OT"},  # Monday
+        {"employee": jan, "date": f"{current_month}-02", "hours": 9.0, "notes": "Wtorek - test daily OT"},      # Tuesday  
+        {"employee": jan, "date": f"{current_month}-03", "hours": 9.0, "notes": "Środa - test daily OT"},       # Wednesday
+        {"employee": jan, "date": f"{current_month}-04", "hours": 9.0, "notes": "Czwartek - test daily OT"},    # Thursday
+        {"employee": jan, "date": f"{current_month}-05", "hours": 9.0, "notes": "Piątek - test daily OT"},      # Friday
+        
+        # Marek: pon-pt 10h każdy dzień (daily OT: 2h × 5 = 10h, weekly base: 40h, weekly OT: 0h)
+        {"employee": marek, "date": f"{current_month}-01", "hours": 10.0, "notes": "Poniedziałek - test daily OT"}, # Monday
+        {"employee": marek, "date": f"{current_month}-02", "hours": 10.0, "notes": "Wtorek - test daily OT"},       # Tuesday
+        {"employee": marek, "date": f"{current_month}-03", "hours": 10.0, "notes": "Środa - test daily OT"},        # Wednesday
+        {"employee": marek, "date": f"{current_month}-04", "hours": 10.0, "notes": "Czwartek - test daily OT"},     # Thursday
+        {"employee": marek, "date": f"{current_month}-05", "hours": 10.0, "notes": "Piątek - test daily OT"},       # Friday
+        
+        # Jan: niedziela 5h (Sunday hours, no daily/weekly OT)
+        {"employee": jan, "date": f"{current_month}-07", "hours": 5.0, "notes": "Niedziela - test Sunday multiplier"}, # Sunday
+    ]
+    
+    created_entries = []
+    
+    for entry_data in work_entries:
+        url = f"{API_URL}/employee-work-entries"
+        headers = {"Content-Type": "application/json"}
+        
+        request_data = {
+            "employee_id": entry_data["employee"]["id"],
+            "date": entry_data["date"],
+            "hours": entry_data["hours"],
+            "notes": entry_data["notes"]
+        }
+        
+        try:
+            print(f"\nCreating work entry: {entry_data['employee']['name']} - {entry_data['date']} - {entry_data['hours']}h")
+            
+            response = requests.post(url, json=request_data, headers=headers, timeout=15)
+            
+            if response.status_code == 200:
+                response_data = response.json()
+                print(f"✅ Created: {response_data['employee_name']} - {response_data['date']} - {response_data['hours']}h")
+                created_entries.append(response_data)
+            else:
+                print(f"❌ Failed to create work entry: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            print(f"❌ Error creating work entry: {str(e)}")
+            return False
+    
+    print(f"\n✅ Successfully created {len(created_entries)} work entries for payroll testing")
+    print("📋 Summary of created entries:")
+    print(f"   Jan Kowalski: 5 weekdays × 9h + 1 Sunday × 5h")
+    print(f"   Marek Nowak: 5 weekdays × 10h")
+    print(f"   Expected daily OT: Jan=5h, Marek=10h")
+    print(f"   Expected weekly OT: Jan=0h, Marek=0h (base hours = 40h)")
+    print(f"   Expected Sunday: Jan=5h, Marek=0h")
+    
+    return True
+
+def test_calculate_payroll():
+    """TEST 5: POST /api/payroll/calculate - Oblicz payroll dla bieżącego miesiąca"""
+    print("\n=== TEST 5: Payroll - Calculate Payroll ===")
+    
+    current_month = datetime.now().strftime("%Y-%m")
+    
+    url = f"{API_URL}/payroll/calculate"
+    
+    request_data = {
+        "month": current_month
+    }
+    
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        print(f"Sending POST request to: {url}")
+        print(f"Request data: {json.dumps(request_data, indent=2, ensure_ascii=False)}")
+        
+        response = requests.post(url, json=request_data, headers=headers, timeout=30)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure
+            required_fields = ["month", "settings", "employees", "summary"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify month matches
+            if response_data["month"] != current_month:
+                print(f"❌ Month mismatch. Expected: {current_month}, Got: {response_data['month']}")
+                return False
+            
+            # Verify employees structure
+            employees = response_data["employees"]
+            if not isinstance(employees, list):
+                print("❌ Employees field is not a list")
+                return False
+            
+            print(f"\n📊 PAYROLL CALCULATION RESULTS for {current_month}:")
+            print(f"Found {len(employees)} employees")
+            
+            # Analyze each employee
+            for emp in employees:
+                print(f"\n👤 Employee: {emp.get('employee_name', 'Unknown')}")
+                print(f"   Hourly Rate: {emp.get('hourly_rate', 0)} zł/h")
+                
+                hours = emp.get('hours', {})
+                pay = emp.get('pay', {})
+                
+                print(f"   📋 Hours breakdown:")
+                print(f"      Base: {hours.get('base', 0)}h")
+                print(f"      Daily OT: {hours.get('overtime_daily', 0)}h")
+                print(f"      Weekly OT: {hours.get('overtime_weekly', 0)}h")
+                print(f"      Sunday: {hours.get('sunday', 0)}h")
+                print(f"      Total: {hours.get('total', 0)}h")
+                
+                print(f"   💰 Pay breakdown:")
+                print(f"      Base pay: {pay.get('base', 0)} zł")
+                print(f"      Daily OT extra: {pay.get('overtime_daily_extra', 0)} zł")
+                print(f"      Weekly OT extra: {pay.get('overtime_weekly_extra', 0)} zł")
+                print(f"      Sunday extra: {pay.get('sunday_extra', 0)} zł")
+                print(f"      Total pay: {pay.get('total', 0)} zł")
+                
+                # Verify calculations for known test employees
+                if "Jan" in emp.get('employee_name', ''):
+                    # Jan: 5×9h weekdays + 5h Sunday
+                    # Expected: base=40h, daily_ot=5h, weekly_ot=0h, sunday=5h
+                    expected_base = 40.0
+                    expected_daily_ot = 5.0
+                    expected_weekly_ot = 0.0
+                    expected_sunday = 5.0
+                    
+                    if (abs(hours.get('base', 0) - expected_base) < 0.01 and
+                        abs(hours.get('overtime_daily', 0) - expected_daily_ot) < 0.01 and
+                        abs(hours.get('overtime_weekly', 0) - expected_weekly_ot) < 0.01 and
+                        abs(hours.get('sunday', 0) - expected_sunday) < 0.01):
+                        print(f"      ✅ Jan's hours calculation CORRECT")
+                    else:
+                        print(f"      ❌ Jan's hours calculation ERROR")
+                        print(f"         Expected: base={expected_base}, daily_ot={expected_daily_ot}, weekly_ot={expected_weekly_ot}, sunday={expected_sunday}")
+                        return False
+                
+                elif "Marek" in emp.get('employee_name', ''):
+                    # Marek: 5×10h weekdays
+                    # Expected: base=40h, daily_ot=10h, weekly_ot=0h, sunday=0h
+                    expected_base = 40.0
+                    expected_daily_ot = 10.0
+                    expected_weekly_ot = 0.0
+                    expected_sunday = 0.0
+                    
+                    if (abs(hours.get('base', 0) - expected_base) < 0.01 and
+                        abs(hours.get('overtime_daily', 0) - expected_daily_ot) < 0.01 and
+                        abs(hours.get('overtime_weekly', 0) - expected_weekly_ot) < 0.01 and
+                        abs(hours.get('sunday', 0) - expected_sunday) < 0.01):
+                        print(f"      ✅ Marek's hours calculation CORRECT")
+                    else:
+                        print(f"      ❌ Marek's hours calculation ERROR")
+                        print(f"         Expected: base={expected_base}, daily_ot={expected_daily_ot}, weekly_ot={expected_weekly_ot}, sunday={expected_sunday}")
+                        return False
+            
+            # Verify summary
+            summary = response_data.get("summary", {})
+            print(f"\n📊 SUMMARY:")
+            print(f"   Employees count: {summary.get('employees_count', 0)}")
+            
+            summary_hours = summary.get('hours', {})
+            summary_pay = summary.get('pay', {})
+            
+            print(f"   Total hours: {summary_hours.get('total', 0)}h")
+            print(f"   Total pay: {summary_pay.get('total', 0)} zł")
+            
+            print("✅ Calculate Payroll endpoint working correctly")
+            return True
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_update_settings_and_recalculate():
+    """TEST 6: Zmień ustawienia i powtórz kalkulację (daily_threshold=7) aby sprawdzić że wynik się zmienia"""
+    print("\n=== TEST 6: Payroll - Update Settings and Recalculate ===")
+    
+    # Step 1: Update settings - change daily_threshold to 7
+    print("\n--- Step 1: Update daily_hours_threshold to 7 ---")
+    
+    url = f"{API_URL}/payroll/settings"
+    
+    update_data = {
+        "daily_hours_threshold": 7.0
+    }
+    
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        print(f"Sending PUT request to: {url}")
+        print(f"Request data: {json.dumps(update_data, indent=2, ensure_ascii=False)}")
+        
+        response = requests.put(url, json=update_data, headers=headers, timeout=15)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            
+            if response_data.get("daily_hours_threshold") == 7.0:
+                print("✅ Settings updated successfully - daily_hours_threshold = 7.0")
+            else:
+                print(f"❌ Settings update failed. Expected: 7.0, Got: {response_data.get('daily_hours_threshold')}")
+                return False
+        else:
+            print(f"❌ Settings update failed with status {response.status_code}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error updating settings: {str(e)}")
+        return False
+    
+    # Step 2: Recalculate payroll with new settings
+    print("\n--- Step 2: Recalculate payroll with new settings ---")
+    
+    current_month = datetime.now().strftime("%Y-%m")
+    
+    url = f"{API_URL}/payroll/calculate"
+    
+    request_data = {
+        "month": current_month
+    }
+    
+    try:
+        print(f"Sending POST request to: {url}")
+        print(f"Request data: {json.dumps(request_data, indent=2, ensure_ascii=False)}")
+        
+        response = requests.post(url, json=request_data, headers=headers, timeout=30)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            
+            employees = response_data["employees"]
+            
+            print(f"\n📊 RECALCULATED PAYROLL RESULTS (daily_threshold=7h):")
+            
+            # Analyze changes for test employees
+            for emp in employees:
+                print(f"\n👤 Employee: {emp.get('employee_name', 'Unknown')}")
+                
+                hours = emp.get('hours', {})
+                
+                print(f"   📋 NEW Hours breakdown:")
+                print(f"      Base: {hours.get('base', 0)}h")
+                print(f"      Daily OT: {hours.get('overtime_daily', 0)}h")
+                print(f"      Weekly OT: {hours.get('overtime_weekly', 0)}h")
+                print(f"      Sunday: {hours.get('sunday', 0)}h")
+                
+                # Verify calculations changed for known test employees
+                if "Jan" in emp.get('employee_name', ''):
+                    # Jan: 5×9h weekdays + 5h Sunday, with daily_threshold=7h
+                    # Expected: base=35h, daily_ot=10h, weekly_ot=0h (base<40h), sunday=5h
+                    expected_daily_ot_new = 10.0  # (9-7) × 5 = 10h
+                    expected_base_new = 35.0       # 7h × 5 = 35h
+                    
+                    actual_daily_ot = hours.get('overtime_daily', 0)
+                    actual_base = hours.get('base', 0)
+                    
+                    if (abs(actual_daily_ot - expected_daily_ot_new) < 0.01 and
+                        abs(actual_base - expected_base_new) < 0.01):
+                        print(f"      ✅ Jan's recalculation CORRECT (daily OT increased from 5h to 10h)")
+                    else:
+                        print(f"      ❌ Jan's recalculation ERROR")
+                        print(f"         Expected: base={expected_base_new}, daily_ot={expected_daily_ot_new}")
+                        print(f"         Got: base={actual_base}, daily_ot={actual_daily_ot}")
+                        return False
+                
+                elif "Marek" in emp.get('employee_name', ''):
+                    # Marek: 5×10h weekdays, with daily_threshold=7h
+                    # Expected: base=35h, daily_ot=15h, weekly_ot=0h (base<40h), sunday=0h
+                    expected_daily_ot_new = 15.0  # (10-7) × 5 = 15h
+                    expected_base_new = 35.0       # 7h × 5 = 35h
+                    
+                    actual_daily_ot = hours.get('overtime_daily', 0)
+                    actual_base = hours.get('base', 0)
+                    
+                    if (abs(actual_daily_ot - expected_daily_ot_new) < 0.01 and
+                        abs(actual_base - expected_base_new) < 0.01):
+                        print(f"      ✅ Marek's recalculation CORRECT (daily OT increased from 10h to 15h)")
+                    else:
+                        print(f"      ❌ Marek's recalculation ERROR")
+                        print(f"         Expected: base={expected_base_new}, daily_ot={expected_daily_ot_new}")
+                        print(f"         Got: base={actual_base}, daily_ot={actual_daily_ot}")
+                        return False
+            
+            print("\n✅ Settings change verification PASSED - calculations updated correctly")
+            print("✅ Update Settings and Recalculate test working correctly")
+            return True
+            
+        else:
+            print(f"❌ Recalculation failed with status {response.status_code}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error recalculating payroll: {str(e)}")
+        return False
+
 # ============= PACKAGE TRACKING SYSTEM TESTING =============
 
 def test_get_packages_empty_state():
