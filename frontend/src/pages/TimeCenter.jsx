@@ -398,8 +398,8 @@ const TimeCenter = () => {
                 </div>
               </div>
               {notificationPermission !== 'granted' && (
-                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                  <p className="text-sm text-yellow-800">
+                <div className="mt-4 p-3 bg-muted border border-border rounded-lg">
+                  <p className="text-sm text-foreground">
                     ⚠️ Powiadomienia wyłączone! Kliknij "Testuj Budzik" aby włączyć.
                   </p>
                 </div>
