@@ -292,7 +292,7 @@ const WorkHours = () => {
         </CardHeader>
         <CardContent>
           {employeeSummary.length === 0 ? (
-            <p className="text-gray-500 text-center py-4">
+            <p className="text-muted-foreground text-center py-4">
               Brak danych dla wybranego miesiąca
             </p>
           ) : (
