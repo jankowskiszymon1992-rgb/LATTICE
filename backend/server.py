@@ -4285,8 +4285,9 @@ Pisz KONKRETNIE, z liczbami i nazwami. Po polsku."""
 
         # Wywołaj AI
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
-        if not llm_key:
-            return {"error": "Brak klucza EMERGENT_LLM_KEY"}
+        fmt = _detect_llm_key_format(llm_key)
+        if fmt != 'emergent_universal':
+            return {"error": "Nieprawidłowy EMERGENT_LLM_KEY", "details": fmt}
         
         # Użyj LlmChat z Emergent Integrations
         chat = LlmChat(
