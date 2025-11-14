@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Gate, Camera, Lightbulb, Activity, Settings } from 'lucide-react';
+import { Fence, Camera, Lightbulb, Activity, Settings } from 'lucide-react';
 
 const Home = () => {
   const [activeTab, setActiveTab] = useState('gates');
