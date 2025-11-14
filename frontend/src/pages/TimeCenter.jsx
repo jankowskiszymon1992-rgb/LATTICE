@@ -241,7 +241,7 @@ const TimeCenter = () => {
           <Clock className="h-8 w-8 text-blue-600" />
           Centrum Czasu
         </h2>
-        <p className="text-gray-600 mt-1">Zegar, Timer, Stoper i Budzik</p>
+        <p className="text-muted-foreground mt-1">Zegar, Timer, Stoper i Budzik</p>
       </div>
 
       <Tabs defaultValue="clock" className="w-full">
