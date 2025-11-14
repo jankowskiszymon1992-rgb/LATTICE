@@ -417,7 +417,7 @@ const TimeCenter = () => {
               ) : (
                 <div className="space-y-3">
                   {alarms.map(alarm => (
-                    <div key={alarm.id} className={`p-4 rounded-lg border-2 ${alarm.enabled ? 'bg-purple-50 border-purple-300' : 'bg-gray-50 border-gray-300'}`}>
+                    <div key={alarm.id} className={`p-4 rounded-lg border ${alarm.enabled ? 'bg-card border-border' : 'bg-muted border-border'}`}>
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-4">
                           <div className="text-4xl font-bold">{alarm.time}</div>
