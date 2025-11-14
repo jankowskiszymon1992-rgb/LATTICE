@@ -4218,9 +4218,9 @@ def test_delete_employee():
         return False
 
 def main():
-    """Run AI Assistant Work Hours Tests as requested"""
-    print("🤖 AI ASSISTANT WORK HOURS TESTING")
-    print("Testing czy AI faktycznie zapisuje godziny pracy do bazy")
+    """Run Payroll System Tests as requested"""
+    print("💰 PAYROLL SYSTEM TESTING")
+    print("Testing nowe endpointy Payroll w backendzie")
     print(f"Backend URL: {BASE_URL}")
     print(f"API URL: {API_URL}")
     print("=" * 80)
@@ -4234,38 +4234,44 @@ def main():
     results = []
     
     print("\n" + "=" * 80)
-    print("🤖 AI ASSISTANT WORK HOURS TESTS (as requested)")
+    print("💰 PAYROLL SYSTEM TESTS (as requested)")
     print("=" * 80)
     
-    # TEST 1: Check if projects exist
-    projects_exist, projects = test_get_projects()
-    results.append(("TEST 1: Check Projects", projects_exist))
+    # TEST 1: GET /api/payroll/settings
+    success = test_get_payroll_settings()
+    results.append(("TEST 1: GET /api/payroll/settings", success))
     
-    # If no projects, create test project
-    if not projects_exist:
-        success, project_id = test_create_test_project()
-        results.append(("Create Test Project", success))
+    # TEST 2: PUT /api/payroll/settings
+    success = test_update_payroll_settings()
+    results.append(("TEST 2: PUT /api/payroll/settings", success))
     
-    # TEST 2: AI Chat - Add work hours
-    success = test_ai_chat_add_work_hours()
-    results.append(("TEST 2: AI Chat Add Work Hours", success))
+    # TEST 3: Create test employees (Jan 35.5 zł/h, Marek 40.0 zł/h)
+    success, employees = test_create_payroll_employees()
+    results.append(("TEST 3: Create Test Employees", success))
     
-    # TEST 3: Check if entry is in database
-    success, work_hour_id = test_check_work_hours_in_database()
-    results.append(("TEST 3: Check Work Hours in DB", success))
+    if not success:
+        print("\n❌ Cannot continue without employees - stopping tests")
+        return results
     
-    # TEST 4: Delete work hours entry
-    if success and work_hour_id:
-        success = test_delete_work_hours(work_hour_id)
-        results.append(("TEST 4: Delete Work Hours", success))
+    # TEST 4: Create work entries for testing scenarios
+    success = test_create_payroll_work_entries(employees)
+    results.append(("TEST 4: Create Work Entries", success))
     
-    # TEST 5: Delete employee
-    success = test_delete_employee()
-    results.append(("TEST 5: Delete Employee", success))
+    if not success:
+        print("\n❌ Cannot continue without work entries - stopping tests")
+        return results
+    
+    # TEST 5: POST /api/payroll/calculate
+    success = test_calculate_payroll()
+    results.append(("TEST 5: POST /api/payroll/calculate", success))
+    
+    # TEST 6: Change settings and recalculate
+    success = test_update_settings_and_recalculate()
+    results.append(("TEST 6: Update Settings & Recalculate", success))
     
     # Print final results
     print("\n" + "=" * 80)
-    print("📊 AI ASSISTANT WORK HOURS TEST RESULTS")
+    print("📊 PAYROLL SYSTEM TEST RESULTS")
     print("=" * 80)
     
     passed = sum(1 for _, success in results if success)
@@ -4278,18 +4284,21 @@ def main():
     print(f"\n🎯 SUMMARY: {passed}/{total} tests passed")
     
     if passed == total:
-        print("🎉 ALL AI ASSISTANT WORK HOURS TESTS PASSED!")
+        print("🎉 ALL PAYROLL SYSTEM TESTS PASSED!")
         print("\n✅ VERIFICATION COMPLETE:")
-        print("- GET /api/projects working ✅")
-        print("- POST /api/ai/chat working ✅")
-        print("- AI can save work hours to database ✅")
-        print("- GET /api/workhours working ✅")
-        print("- DELETE /api/workhours/{id} working ✅")
-        print("- DELETE /api/employees/{id} working ✅")
+        print("- GET /api/payroll/settings working ✅")
+        print("- PUT /api/payroll/settings working ✅")
+        print("- POST /api/employees working ✅")
+        print("- POST /api/employee-work-entries working ✅")
+        print("- POST /api/payroll/calculate working ✅")
+        print("- Daily overtime calculations working ✅")
+        print("- Weekly overtime calculations working ✅")
+        print("- Sunday multiplier working ✅")
+        print("- Settings changes affect calculations ✅")
     else:
         print(f"⚠️  {total - passed} tests failed")
         failed_tests = [name for name, success in results if not success]
-        print(f"Failed tests: {[name for name, success in results if not success]}")
+        print(f"Failed tests: {failed_tests}")
     
     print(f"\nBackend URL tested: {BASE_URL}")
     return results
