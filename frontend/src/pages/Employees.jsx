@@ -214,7 +214,7 @@ const Employees = () => {
             <Users className="h-8 w-8 text-blue-600" />
             Pracownicy
           </h2>
-          <p className="text-gray-600 mt-1">Zarządzaj listą pracowników i ich stawkami</p>
+          <p className="text-muted-foreground mt-1">Zarządzaj listą pracowników i ich stawkami</p>
         </div>
         <Button onClick={handleAddNew} className="bg-blue-600 hover:bg-blue-700">
           <Plus className="h-4 w-4 mr-2" />
