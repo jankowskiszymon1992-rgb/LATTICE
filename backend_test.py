@@ -5579,21 +5579,11 @@ if __name__ == "__main__":
             main_market_intelligence()
         elif sys.argv[1] == "package-tracking":
             main_package_tracking()
+        elif sys.argv[1] == "payroll":
+            main()
         else:
-            print("Available test modes: reminders, salaries, ai-dates, chat-history, market-intelligence, package-tracking")
-            print("Usage: python backend_test.py [reminders|salaries|ai-dates|chat-history|market-intelligence|package-tracking]")
+            print("Available test modes: reminders, salaries, ai-dates, chat-history, market-intelligence, package-tracking, payroll")
+            print("Usage: python backend_test.py [reminders|salaries|ai-dates|chat-history|market-intelligence|package-tracking|payroll]")
     else:
-        # Default: run comprehensive Package Tracking tests as requested
-        print("📦 PACKAGE TRACKING SYSTEM COMPREHENSIVE TESTING")
-        print("Testing package tracking endpoints as requested")
-        print(f"Backend URL: {BASE_URL}")
-        print(f"API URL: {API_URL}")
-        print("=" * 80)
-        
-        # Test backend health first
-        if not test_backend_health():
-            print("❌ Backend health check failed - stopping tests")
-            exit(1)
-        
-        # Run Package Tracking comprehensive tests
-        results = test_package_tracking_comprehensive()
+        # Default: run Payroll System tests as requested
+        main()
