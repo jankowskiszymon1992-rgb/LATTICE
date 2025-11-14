@@ -695,26 +695,32 @@ metadata:
 backend:
   - task: "Payroll - Settings Endpoints (GET/PUT)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Dodano modele PayrollSettings/PayrollSettingsUpdate oraz endpointy GET /api/payroll/settings i PUT /api/payroll/settings. Domyślne zasady: daily 8h, weekly 40h, mnożniki: dobowe/tygodniowe 1.5, niedziela/święto/noc 2.0, noc 21–7, zaokrąglanie 0.25h. Zapisywane w kolekcji payroll_settings (id='default')."
+      - working: true
+        agent: "testing"
+        comment: "✅ PAYROLL SETTINGS ENDPOINTS DZIAŁAJĄ POPRAWNIE: TEST 1 ✅ GET /api/payroll/settings zwraca wszystkie wymagane pola (pay_frequency, daily_hours_threshold, weekly_hours_threshold, overtime_multiplier_daily, overtime_multiplier_weekly, sunday_multiplier, holiday_multiplier, night_multiplier, night_hours_start, night_hours_end, rounding_increment_hours) z poprawnymi wartościami domyślnymi. TEST 2 ✅ PUT /api/payroll/settings aktualizuje ustawienia poprawnie - wszystkie przesłane wartości zostały zapisane i zwrócone. Status 200, struktura odpowiedzi prawidłowa."
   - task: "Payroll - Calculate Endpoint"
     implemented: true
-    working: "NA"
+    working: false
     file: "/backend/server.py"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Dodano POST /api/payroll/calculate (body {month: 'YYYY-MM'}). Liczy per pracownik: godziny base, overtime_daily (>8h/dzień), overtime_weekly (bazowe >40h/tydz.), sunday; oraz płace: base (za wszystkie godz.), + dodatki (daily/weekly/sunday). Zasada niedublowania: godziny niedzielne nie wchodzą do dobowych/tygodniowych. Zwraca także summary globalne. MVP – holiday/night = 0 (pola przygotowane)."
+      - working: false
+        agent: "testing"
+        comment: "❌ PAYROLL CALCULATE ENDPOINT MA BŁĘDY W OBLICZENIACH: POST /api/payroll/calculate zwraca status 200 i poprawną strukturę, ale obliczenia są nieprawidłowe. PROBLEM 1: Błędna identyfikacja dni tygodnia - system traktuje 2025-11-02 (sobota) jako niedzielę dla obu pracowników. PROBLEM 2: Nieprawidłowe obliczenia godzin - Jan: otrzymał base=37h, daily_ot=4h, sunday=9h zamiast oczekiwanych base=40h, daily_ot=5h, sunday=5h. Marek: otrzymał base=32h, daily_ot=8h, sunday=10h zamiast oczekiwanych base=40h, daily_ot=10h, sunday=0h. PROBLEM 3: Funkcja is_sunday() w server.py (linia ~900) prawdopodobnie ma błąd w logice identyfikacji niedzieli. Wymaga naprawy algorytmu kalkulacji payroll."
 
 
   created_by: "main_agent"
