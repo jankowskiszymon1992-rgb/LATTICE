@@ -281,7 +281,7 @@ const Employees = () => {
               <Clock className="h-5 w-5 text-green-600" />
               Godziny pracy
             </CardTitle>
-            <p className="text-sm text-gray-600 mt-1">Rejestruj przepracowane godziny pracowników</p>
+            <p className="text-sm text-muted-foreground mt-1">Rejestruj przepracowane godziny pracowników</p>
           </div>
           <Button onClick={handleAddWorkHours} className="bg-green-600 hover:bg-green-700">
             <Plus className="h-4 w-4 mr-2" />
