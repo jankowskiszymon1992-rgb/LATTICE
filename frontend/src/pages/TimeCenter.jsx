@@ -161,24 +161,10 @@ const TimeCenter = () => {
   const testAlarm = () => {
     playAlarmSound();
     toast.success('🔔 Test budzika!');
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('Test Budzika', {
-        body: 'Jeśli widzisz to powiadomienie, budziki będą działać!',
-        icon: '/logo192.png',
-        requireInteraction: true
-      });
-    } else if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission().then(permission => {
-        if (permission === 'granted') {
-          new Notification('Test Budzika', {
-            body: 'Powiadomienia włączone!',
-            icon: '/logo192.png'
-          });
-        }
-      });
-    } else {
-      toast.error('Powiadomienia zablokowane! Włącz je w ustawieniach przeglądarki.');
-    }
+    showNotification('Test Budzika', {
+      body: 'Jeśli widzisz to powiadomienie, budziki będą działać!',
+      tag: 'alarm-test'
+    });
   };
 
   const loadAlarms = async () => {
