@@ -339,7 +339,7 @@ const WorkHours = () => {
         </CardHeader>
         <CardContent className="p-0">
           {sortedWorkHours.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               Brak wpisów. Dodaj swoje pierwsze godziny pracy!
             </div>
           ) : (
