@@ -7,6 +7,7 @@ import { Clock, Timer, PlayCircle, PauseCircle, RotateCcw, Bell, Plus, Trash2, P
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { showNotification, requestNotificationPermission } from '@/utils/notifications';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
