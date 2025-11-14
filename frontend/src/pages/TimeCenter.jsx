@@ -35,10 +35,10 @@ const TimeCenter = () => {
   useEffect(() => {
     if ('Notification' in window) {
       setNotificationPermission(Notification.permission);
-      if (Notification.permission === 'default') {
-        Notification.requestPermission().then(permission => {
-          setNotificationPermission(permission);
-          if (permission === 'granted') {
+      if (Notification.permission !== 'granted') {
+        requestNotificationPermission().then(permissionGranted => {
+          setNotificationPermission(permissionGranted ? 'granted' : Notification.permission);
+          if (permissionGranted) {
             toast.success('Powiadomienia włączone! Budziki będą działać.');
           }
         });
