@@ -314,7 +314,7 @@ const WorkHours = () => {
                 <tbody className="divide-y divide-border">
                   {employeeSummary.map((employee) => (
                     <tr key={employee.employee_id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                         {employee.employee_name}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-700">
