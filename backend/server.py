@@ -851,8 +851,11 @@ async def calculate_payroll(req: PayrollCalculateRequest):
     employees_list = await db.employees.find(emp_query, {"_id": 0}).to_list(None)
     employees: Dict[str, dict] = {e["id"]: e for e in employees_list}
 
-    # Pobierz wpisy godzin pracowników w danym miesiącu
-    entries = await db.employee_work_entries.find({"date": {"$regex": f"^{month}"}}, {"_id": 0}).to_list(None)
+    # Pobierz wpisy godzin pracowników w danym miesiącu (i opcjonalnie tylko dla wskazanych pracowników)
+    entry_query = {"date": {"$regex": f"^{month}"}}
+    if req.employee_ids:
+        entry_query["employee_id"] = {"$in": req.employee_ids}
+    entries = await db.employee_work_entries.find(entry_query, {"_id": 0}).to_list(None)
 
     # Grupowanie per pracownik
     results = {}
