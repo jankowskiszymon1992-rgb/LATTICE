@@ -407,7 +407,7 @@ const TimeCenter = () => {
             </CardHeader>
             <CardContent>
               {alarms.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
+                <div className="text-center py-12 text-muted-foreground">
                   <Bell className="h-16 w-16 mx-auto mb-4 text-gray-400" />
                   <p>Brak budzików</p>
                   <Button onClick={() => setShowAlarmDialog(true)} className="mt-4">
