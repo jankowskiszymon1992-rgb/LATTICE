@@ -845,7 +845,10 @@ async def calculate_payroll(req: PayrollCalculateRequest):
     settings = await _get_or_create_payroll_settings()
 
     # Pobierz pracowników
-    employees_list = await db.employees.find({}, {"_id": 0}).to_list(None)
+    emp_query = {}
+    if req.employee_ids:
+        emp_query["id"] = {"$in": req.employee_ids}
+    employees_list = await db.employees.find(emp_query, {"_id": 0}).to_list(None)
     employees: Dict[str, dict] = {e["id"]: e for e in employees_list}
 
     # Pobierz wpisy godzin pracowników w danym miesiącu
