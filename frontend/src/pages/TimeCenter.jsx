@@ -109,14 +109,12 @@ const TimeCenter = () => {
           if (!alarm.repeat_days || alarm.repeat_days.length === 0 || alarm.repeat_days.includes(currentDay)) {
             playAlarmSound();
             toast.success(`⏰ Budzik: ${alarm.label}`, { duration: 10000 });
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification(`🔔 Budzik: ${alarm.label}`, {
-                body: `Czas: ${alarm.time}`,
-                icon: '/logo192.png',
-                requireInteraction: true, // Wymaga akcji użytkownika
-                vibrate: [200, 100, 200] // Wibracje na telefonie
-              });
-            }
+            showNotification(`🔔 Budzik: ${alarm.label}`, {
+              body: `Czas: ${alarm.time}`,
+              tag: 'alarm-ring',
+              requireInteraction: true,
+              data: { url: '/time-center' }
+            });
           }
         }
       });
