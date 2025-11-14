@@ -36,10 +36,10 @@ const ElectricalTips = () => {
 
       <Alert className="bg-card border-border rounded-lg">
         <AlertDescription className="text-xs text-foreground">
-          <p className="font-bold mb-1">Kolory:</p>
-          <p>L: Brąz/Czarny</p>
-          <p>N: Niebieski</p>
-          <p>PE: Żółto-zielony</p>
+          <p className="font-semibold mb-1 text-foreground">Kolory:</p>
+          <p className="text-foreground">L: Brąz/Czarny</p>
+          <p className="text-foreground">N: Niebieski</p>
+          <p className="text-foreground">PE: Żółto-zielony</p>
         </AlertDescription>
       </Alert>
     </div>
