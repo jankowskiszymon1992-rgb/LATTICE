@@ -101,11 +101,11 @@ const OhmLawCalculator = () => {
           </div>
         </div>
       </div>
-      <Alert className="bg-purple-50 border-purple-200">
-        <AlertDescription className="text-xs">
-          <p className="font-semibold mb-1">Wzory:</p>
-          <p>U = I × R | I = U / R</p>
-          <p>R = U / I | P = U × I</p>
+      <Alert className="bg-card border-border rounded-lg">
+        <AlertDescription className="text-xs text-foreground">
+          <p className="font-semibold mb-1 text-foreground">Wzory:</p>
+          <p className="text-foreground">U = I × R | I = U / R</p>
+          <p className="text-foreground">R = U / I | P = U × I</p>
         </AlertDescription>
       </Alert>
     </div>
