@@ -260,7 +260,7 @@ const TimeCenter = () => {
                 <div className="text-8xl font-bold text-primary mb-4">
                   {currentTime.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                 </div>
-                <div className="text-2xl text-gray-600">
+                <div className="text-2xl text-muted-foreground">
                   {currentTime.toLocaleDateString('pl-PL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                 </div>
               </div>
