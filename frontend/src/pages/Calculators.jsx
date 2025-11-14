@@ -45,8 +45,8 @@ const Calculators = () => {
 
         {/* Voltage Drop Calculator */}
         <Card className="hover:shadow-xl transition-shadow">
-          <CardHeader className="bg-gradient-to-r from-red-50 to-red-100 border-b">
-            <CardTitle className="flex items-center space-x-2 text-red-900">
+          <CardHeader className="bg-card border-b">
+            <CardTitle className="flex items-center space-x-2 text-foreground">
               <TrendingDown className="h-5 w-5" />
               <span className="text-base">Spadek Napięcia</span>
             </CardTitle>
