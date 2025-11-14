@@ -375,7 +375,7 @@ const WorkHours = () => {
                           {entry.hours}h
                         </span>
                       </TableCell>
-                      <TableCell className="max-w-xs truncate text-gray-600">
+                      <TableCell className="max-w-xs truncate text-muted-foreground">
                         {entry.notes || '-'}
                       </TableCell>
                       <TableCell className="text-right">
