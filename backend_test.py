@@ -4217,90 +4217,333 @@ def test_delete_employee():
         print(f"❌ Unexpected error: {str(e)}")
         return False
 
+def test_payroll_calculate_retest():
+    """RETEST: POST /api/payroll/calculate - Test after is_sunday() fix (dt.isoweekday()==7)"""
+    print("\n=== RETEST: Payroll Calculate Endpoint (After is_sunday Fix) ===")
+    
+    url = f"{API_URL}/payroll/calculate"
+    
+    # Test data for November 2025 (month with clear weekdays and Sunday)
+    test_data = {
+        "month": "2025-11"
+    }
+    
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        print(f"Sending POST request to: {url}")
+        print(f"Request data: {json.dumps(test_data, indent=2, ensure_ascii=False)}")
+        
+        response = requests.post(url, json=test_data, headers=headers, timeout=30)
+        
+        print(f"Response status: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            print(f"Response data: {json.dumps(response_data, indent=2, ensure_ascii=False)}")
+            
+            # Verify response structure
+            required_fields = ["month", "settings", "employees", "summary"]
+            missing_fields = [field for field in required_fields if field not in response_data]
+            
+            if missing_fields:
+                print(f"❌ Missing required fields: {missing_fields}")
+                return False
+            
+            # Verify month matches
+            if response_data["month"] != "2025-11":
+                print(f"❌ Month mismatch. Expected: 2025-11, Got: {response_data['month']}")
+                return False
+            
+            print("✅ Payroll Calculate endpoint structure is correct")
+            
+            # Analyze results for Jan and Marek
+            employees = response_data.get("employees", [])
+            
+            jan_result = None
+            marek_result = None
+            
+            for emp in employees:
+                if emp.get("employee_name") == "Jan Kowalski":
+                    jan_result = emp
+                elif emp.get("employee_name") == "Marek Kowalski":
+                    marek_result = emp
+            
+            print("\n📊 DETAILED PAYROLL ANALYSIS:")
+            
+            # Expected results based on user requirements:
+            # Jan: Mon-Fri 9h/day (daily_ot=5h, base=40h, sunday=0), + Sunday 5h (sunday=5h, no daily/weekly)
+            # Marek: Mon-Fri 10h/day (daily_ot=10h, base=40h, sunday=0)
+            
+            if jan_result:
+                print(f"\n👤 JAN KOWALSKI RESULTS:")
+                jan_hours = jan_result.get("hours", {})
+                print(f"   Base Hours: {jan_hours.get('base', 0)} (Expected: 40)")
+                print(f"   Daily Overtime: {jan_hours.get('overtime_daily', 0)} (Expected: 5)")
+                print(f"   Weekly Overtime: {jan_hours.get('overtime_weekly', 0)} (Expected: 0)")
+                print(f"   Sunday Hours: {jan_hours.get('sunday', 0)} (Expected: 5)")
+                print(f"   Total Hours: {jan_hours.get('total', 0)} (Expected: 50)")
+                
+                # Check if calculations match expectations
+                jan_correct = (
+                    jan_hours.get('base', 0) == 40 and
+                    jan_hours.get('overtime_daily', 0) == 5 and
+                    jan_hours.get('overtime_weekly', 0) == 0 and
+                    jan_hours.get('sunday', 0) == 5
+                )
+                
+                if jan_correct:
+                    print("   ✅ Jan's calculations are CORRECT!")
+                else:
+                    print("   ❌ Jan's calculations are INCORRECT!")
+                    print(f"      Expected: base=40, daily_ot=5, weekly_ot=0, sunday=5")
+                    print(f"      Got: base={jan_hours.get('base', 0)}, daily_ot={jan_hours.get('overtime_daily', 0)}, weekly_ot={jan_hours.get('overtime_weekly', 0)}, sunday={jan_hours.get('sunday', 0)}")
+            else:
+                print("\n❌ Jan Kowalski not found in payroll results")
+                jan_correct = False
+            
+            if marek_result:
+                print(f"\n👤 MAREK KOWALSKI RESULTS:")
+                marek_hours = marek_result.get("hours", {})
+                print(f"   Base Hours: {marek_hours.get('base', 0)} (Expected: 40)")
+                print(f"   Daily Overtime: {marek_hours.get('overtime_daily', 0)} (Expected: 10)")
+                print(f"   Weekly Overtime: {marek_hours.get('overtime_weekly', 0)} (Expected: 0)")
+                print(f"   Sunday Hours: {marek_hours.get('sunday', 0)} (Expected: 0)")
+                print(f"   Total Hours: {marek_hours.get('total', 0)} (Expected: 50)")
+                
+                # Check if calculations match expectations
+                marek_correct = (
+                    marek_hours.get('base', 0) == 40 and
+                    marek_hours.get('overtime_daily', 0) == 10 and
+                    marek_hours.get('overtime_weekly', 0) == 0 and
+                    marek_hours.get('sunday', 0) == 0
+                )
+                
+                if marek_correct:
+                    print("   ✅ Marek's calculations are CORRECT!")
+                else:
+                    print("   ❌ Marek's calculations are INCORRECT!")
+                    print(f"      Expected: base=40, daily_ot=10, weekly_ot=0, sunday=0")
+                    print(f"      Got: base={marek_hours.get('base', 0)}, daily_ot={marek_hours.get('overtime_daily', 0)}, weekly_ot={marek_hours.get('overtime_weekly', 0)}, sunday={marek_hours.get('sunday', 0)}")
+            else:
+                print("\n❌ Marek Kowalski not found in payroll results")
+                marek_correct = False
+            
+            # Overall result
+            overall_correct = jan_correct and marek_correct
+            
+            if overall_correct:
+                print("\n✅ PAYROLL CALCULATE RETEST PASSED - is_sunday() fix working correctly!")
+                return True
+            else:
+                print("\n❌ PAYROLL CALCULATE RETEST FAILED - calculations still incorrect")
+                return False
+            
+        else:
+            print(f"❌ Request failed with status {response.status_code}")
+            try:
+                error_data = response.json()
+                print(f"Error details: {json.dumps(error_data, indent=2, ensure_ascii=False)}")
+            except:
+                print(f"Error text: {response.text}")
+            return False
+            
+    except requests.exceptions.Timeout:
+        print("❌ Request timed out (30s)")
+        return False
+    except requests.exceptions.ConnectionError:
+        print("❌ Connection error - backend may not be running")
+        return False
+    except Exception as e:
+        print(f"❌ Unexpected error: {str(e)}")
+        return False
+
+def test_create_payroll_test_entries():
+    """Create test work entries for Jan and Marek for November 2025 payroll testing"""
+    print("\n=== Creating Payroll Test Entries for November 2025 ===")
+    
+    # First, get existing employees
+    url = f"{API_URL}/employees"
+    
+    try:
+        response = requests.get(url, timeout=15)
+        
+        if response.status_code != 200:
+            print("❌ Failed to get employees list")
+            return False
+        
+        employees = response.json()
+        
+        # Find Jan and Marek
+        jan_id = None
+        marek_id = None
+        
+        for emp in employees:
+            if emp.get("name") == "Jan Kowalski":
+                jan_id = emp.get("id")
+            elif emp.get("name") == "Marek Kowalski":
+                marek_id = emp.get("id")
+        
+        # Create employees if they don't exist
+        if not jan_id:
+            print("Creating Jan Kowalski employee...")
+            jan_data = {
+                "name": "Jan Kowalski",
+                "hourly_rate": 35.50,
+                "notes": "Test employee for payroll"
+            }
+            response = requests.post(f"{API_URL}/employees", json=jan_data, headers={"Content-Type": "application/json"}, timeout=15)
+            if response.status_code == 200:
+                jan_id = response.json().get("id")
+                print(f"✅ Created Jan Kowalski: {jan_id}")
+            else:
+                print("❌ Failed to create Jan Kowalski")
+                return False
+        
+        if not marek_id:
+            print("Creating Marek Kowalski employee...")
+            marek_data = {
+                "name": "Marek Kowalski",
+                "hourly_rate": 40.0,
+                "notes": "Test employee for payroll"
+            }
+            response = requests.post(f"{API_URL}/employees", json=marek_data, headers={"Content-Type": "application/json"}, timeout=15)
+            if response.status_code == 200:
+                marek_id = response.json().get("id")
+                print(f"✅ Created Marek Kowalski: {marek_id}")
+            else:
+                print("❌ Failed to create Marek Kowalski")
+                return False
+        
+        print(f"Jan ID: {jan_id}")
+        print(f"Marek ID: {marek_id}")
+        
+        # Create work entries for November 2025
+        # November 2025 calendar:
+        # Week 1: Sat Nov 1, Sun Nov 2, Mon Nov 3, Tue Nov 4, Wed Nov 5, Thu Nov 6, Fri Nov 7
+        # Week 2: Sat Nov 8, Sun Nov 9, Mon Nov 10, Tue Nov 11, Wed Nov 12, Thu Nov 13, Fri Nov 14
+        # etc.
+        
+        # Jan's schedule: Mon-Fri 9h/day + Sunday 5h
+        jan_entries = [
+            # Week 1
+            {"date": "2025-11-03", "hours": 9.0, "notes": "Monday work"},  # Monday
+            {"date": "2025-11-04", "hours": 9.0, "notes": "Tuesday work"},  # Tuesday
+            {"date": "2025-11-05", "hours": 9.0, "notes": "Wednesday work"},  # Wednesday
+            {"date": "2025-11-06", "hours": 9.0, "notes": "Thursday work"},  # Thursday
+            {"date": "2025-11-07", "hours": 9.0, "notes": "Friday work"},  # Friday
+            {"date": "2025-11-09", "hours": 5.0, "notes": "Sunday work"},  # Sunday
+        ]
+        
+        # Marek's schedule: Mon-Fri 10h/day (no Sunday)
+        marek_entries = [
+            # Week 1
+            {"date": "2025-11-03", "hours": 10.0, "notes": "Monday work"},  # Monday
+            {"date": "2025-11-04", "hours": 10.0, "notes": "Tuesday work"},  # Tuesday
+            {"date": "2025-11-05", "hours": 10.0, "notes": "Wednesday work"},  # Wednesday
+            {"date": "2025-11-06", "hours": 10.0, "notes": "Thursday work"},  # Thursday
+            {"date": "2025-11-07", "hours": 10.0, "notes": "Friday work"},  # Friday
+        ]
+        
+        # Create Jan's entries
+        print("\nCreating Jan's work entries...")
+        for entry in jan_entries:
+            entry_data = {
+                "employee_id": jan_id,
+                "date": entry["date"],
+                "hours": entry["hours"],
+                "notes": entry["notes"]
+            }
+            
+            response = requests.post(f"{API_URL}/employee-work-entries", json=entry_data, headers={"Content-Type": "application/json"}, timeout=15)
+            if response.status_code == 200:
+                print(f"✅ Created Jan entry: {entry['date']} - {entry['hours']}h")
+            else:
+                print(f"❌ Failed to create Jan entry: {entry['date']}")
+        
+        # Create Marek's entries
+        print("\nCreating Marek's work entries...")
+        for entry in marek_entries:
+            entry_data = {
+                "employee_id": marek_id,
+                "date": entry["date"],
+                "hours": entry["hours"],
+                "notes": entry["notes"]
+            }
+            
+            response = requests.post(f"{API_URL}/employee-work-entries", json=entry_data, headers={"Content-Type": "application/json"}, timeout=15)
+            if response.status_code == 200:
+                print(f"✅ Created Marek entry: {entry['date']} - {entry['hours']}h")
+            else:
+                print(f"❌ Failed to create Marek entry: {entry['date']}")
+        
+        print("✅ All payroll test entries created successfully")
+        return True
+        
+    except Exception as e:
+        print(f"❌ Error creating payroll test entries: {str(e)}")
+        return False
+
 def main():
-    """Run Payroll System Tests as requested"""
-    print("💰 PAYROLL SYSTEM TESTING")
-    print("Testing nowe endpointy Payroll w backendzie")
+    """Run payroll retest only"""
+    print("🚀 Starting Payroll RETEST - POST /api/payroll/calculate")
     print(f"Backend URL: {BASE_URL}")
     print(f"API URL: {API_URL}")
-    print("=" * 80)
     
     # Test backend health first
     if not test_backend_health():
-        print("\n❌ Backend health check failed - stopping tests")
+        print("\n❌ Backend is not running. Exiting tests.")
         return
     
     # Track test results
-    results = []
+    results = {
+        "passed": 0,
+        "failed": 0,
+        "tests": []
+    }
     
-    print("\n" + "=" * 80)
-    print("💰 PAYROLL SYSTEM TESTS (as requested)")
-    print("=" * 80)
+    print("\n" + "="*60)
+    print("PAYROLL RETEST - is_sunday() FIX VERIFICATION")
+    print("="*60)
     
-    # TEST 1: GET /api/payroll/settings
-    success = test_get_payroll_settings()
-    results.append(("TEST 1: GET /api/payroll/settings", success))
+    # Test 1: Create test entries for payroll calculation
+    success = test_create_payroll_test_entries()
+    results["tests"].append(("Create Payroll Test Entries", success))
+    if success:
+        results["passed"] += 1
+    else:
+        results["failed"] += 1
     
-    # TEST 2: PUT /api/payroll/settings
-    success = test_update_payroll_settings()
-    results.append(("TEST 2: PUT /api/payroll/settings", success))
-    
-    # TEST 3: Create test employees (Jan 35.5 zł/h, Marek 40.0 zł/h)
-    success, employees = test_create_payroll_employees()
-    results.append(("TEST 3: Create Test Employees", success))
-    
-    if not success:
-        print("\n❌ Cannot continue without employees - stopping tests")
-        return results
-    
-    # TEST 4: Create work entries for testing scenarios
-    success = test_create_payroll_work_entries(employees)
-    results.append(("TEST 4: Create Work Entries", success))
-    
-    if not success:
-        print("\n❌ Cannot continue without work entries - stopping tests")
-        return results
-    
-    # TEST 5: POST /api/payroll/calculate
-    success = test_calculate_payroll()
-    results.append(("TEST 5: POST /api/payroll/calculate", success))
-    
-    # TEST 6: Change settings and recalculate
-    success = test_update_settings_and_recalculate()
-    results.append(("TEST 6: Update Settings & Recalculate", success))
+    # Test 2: RETEST Payroll Calculate
+    success = test_payroll_calculate_retest()
+    results["tests"].append(("Payroll Calculate RETEST", success))
+    if success:
+        results["passed"] += 1
+    else:
+        results["failed"] += 1
     
     # Print final results
-    print("\n" + "=" * 80)
-    print("📊 PAYROLL SYSTEM TEST RESULTS")
-    print("=" * 80)
+    print("\n" + "="*60)
+    print("PAYROLL RETEST RESULTS")
+    print("="*60)
     
-    passed = sum(1 for _, success in results if success)
-    total = len(results)
+    for test_name, passed in results["tests"]:
+        status = "✅ PASSED" if passed else "❌ FAILED"
+        print(f"{test_name}: {status}")
     
-    for test_name, success in results:
-        status = "✅ PASSED" if success else "❌ FAILED"
-        print(f"{status} - {test_name}")
+    print(f"\nSUMMARY:")
+    print(f"✅ Passed: {results['passed']}")
+    print(f"❌ Failed: {results['failed']}")
+    print(f"📊 Total: {results['passed'] + results['failed']}")
     
-    print(f"\n🎯 SUMMARY: {passed}/{total} tests passed")
-    
-    if passed == total:
-        print("🎉 ALL PAYROLL SYSTEM TESTS PASSED!")
-        print("\n✅ VERIFICATION COMPLETE:")
-        print("- GET /api/payroll/settings working ✅")
-        print("- PUT /api/payroll/settings working ✅")
-        print("- POST /api/employees working ✅")
-        print("- POST /api/employee-work-entries working ✅")
-        print("- POST /api/payroll/calculate working ✅")
-        print("- Daily overtime calculations working ✅")
-        print("- Weekly overtime calculations working ✅")
-        print("- Sunday multiplier working ✅")
-        print("- Settings changes affect calculations ✅")
+    if results["failed"] == 0:
+        print("\n🎉 PAYROLL RETEST PASSED - is_sunday() fix working correctly!")
     else:
-        print(f"⚠️  {total - passed} tests failed")
-        failed_tests = [name for name, success in results if not success]
-        print(f"Failed tests: {failed_tests}")
+        print(f"\n⚠️  PAYROLL RETEST FAILED - {results['failed']} issue(s) found")
     
-    print(f"\nBackend URL tested: {BASE_URL}")
+    print(f"\nBackend URL: {BASE_URL}")
     return results
 
 # ============= SALARIES CATEGORY SPECIFIC TESTS =============
