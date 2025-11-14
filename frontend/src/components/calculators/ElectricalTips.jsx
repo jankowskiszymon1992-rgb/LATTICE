@@ -17,7 +17,7 @@ const ElectricalTips = () => {
         </AlertDescription>
       </Alert>
 
-      <Alert className="bg-green-50 border-green-200">
+      <Alert className="bg-card border-border rounded-lg">
         <AlertDescription className="text-xs text-foreground">
           <p className="font-bold mb-1">Spadek U:</p>
           <p>Oświetlenie: max 3%</p>
