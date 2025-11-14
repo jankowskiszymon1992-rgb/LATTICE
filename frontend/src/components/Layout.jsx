@@ -114,7 +114,7 @@ const Layout = () => {
 
       <div className="flex max-w-7xl mx-auto">
         {/* Sidebar Navigation - Premium Dark */}
-        <aside className="w-64 bg-card border-r border-border min-h-[calc(100vh-4rem)] sticky top-16">
+        <aside className="w-64 bg-card border-r border-border min-h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto">
           <nav className="p-4 space-y-2">
             {navItems.map((item) => (
               <NavLink
