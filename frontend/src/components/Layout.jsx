@@ -72,7 +72,7 @@ const Layout = () => {
     { to: '/my-files', icon: FolderOpen, label: 'Moje Pliki', section: 'narzędzia' },
 
     // DOM
-    { to: '/home', icon: FolderOpen, label: 'Dom', section: 'dom' },
+    { to: '/home', icon: Home, label: 'Dom', section: 'dom' },
   ];
 
   return (
