@@ -1856,6 +1856,39 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
+# ======= AI HEALTH / KEY VALIDATION HELPERS =======
+
+def _detect_llm_key_format(key: Optional[str]) -> str:
+    if not key:
+        return "missing"
+    if key.startswith("sk-"):
+        return "openai_sk"
+    # Emergent Universal Keys are not sk- and have longer structured tokens
+    return "emergent_universal"
+
+
+@api_router.get("/ai/health")
+async def ai_health():
+    """Simple health endpoint to validate EMERGENT_LLM_KEY presence and format."""
+    llm_key = os.environ.get('EMERGENT_LLM_KEY')
+    fmt = _detect_llm_key_format(llm_key)
+    status = "ok" if fmt == "emergent_universal" else "misconfigured"
+    masked = None
+    if llm_key:
+        masked = llm_key[:4] + "..." + llm_key[-4:]
+    return {
+        "status": status,
+        "has_key": bool(llm_key),
+        "key_format": fmt,
+        "masked_key": masked,
+        "message": (
+            "Klucz poprawny (Emergent Universal)." if fmt == "emergent_universal" else
+            ("Wykryto klucz OpenAI (sk-...). Ustaw EMERGENT_LLM_KEY na Uniwersalny Klucz Emergent w panelu." if fmt == "openai_sk" else
+             "Brak klucza EMERGENT_LLM_KEY. Ustaw Uniwersalny Klucz Emergent w zmiennych środowiskowych.")
+        )
+    }
+
 class ChatMessage(BaseModel):
     text: str
     session_id: Optional[str] = None
