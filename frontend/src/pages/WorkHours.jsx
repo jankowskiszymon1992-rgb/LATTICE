@@ -320,7 +320,7 @@ const WorkHours = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-foreground/80">
                         {employee.total_hours}h
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold text-green-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold text-green-500">
                         {employee.total_earnings.toFixed(2)} zł
                       </td>
                     </tr>
