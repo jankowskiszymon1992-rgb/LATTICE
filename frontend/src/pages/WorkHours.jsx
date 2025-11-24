@@ -1,435 +1,223 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Clock as ClockIcon, Users } from 'lucide-react';
-import { workHoursApi, projectsApi, employeeWorkApi } from '../api/api';
-import { toast } from 'sonner';
+import React, { useState, useRef } from "react";
 
-const WorkHours = () => {
-  const [workHours, setWorkHours] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [employeeSummary, setEmployeeSummary] = useState([]);
-  const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM
-  const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [entryToDelete, setEntryToDelete] = useState(null);
-  const [editingEntry, setEditingEntry] = useState(null);
-  const [summary, setSummary] = useState({ total_hours: 0, total_entries: 0 });
-  const [formData, setFormData] = useState({
-    project_id: '',
-    date: new Date().toISOString().split('T')[0],
-    hours: '',
-    notes: '',
+const backendUrl = process.env.REACT_APP_BACKEND_URL;
+
+async function sendWorklogToChat(userId, text) {
+  const message = `Zapisz dzisiejsze prace: ${text}`;
+  const res = await fetch(`${backendUrl}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user_id: userId,
+      message,
+      attachments: [],
+    }),
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json(); // { reply, worklog_input?... }
+}
 
-  useEffect(() => {
-    loadData();
-  }, []);
+export default function WorkHours() {
+  const userId = "demo-user-001"; // podmień na realne user_id jeśli masz auth
 
-  useEffect(() => {
-    loadEmployeeSummary();
-  }, [selectedMonth]);
+  const [text, setText] = useState("");
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState(null);
+  const [isBusy, setIsBusy] = useState(false);
 
-  const loadData = async () => {
-    try {
-      const [workHoursRes, projectsRes, summaryRes] = await Promise.all([
-        workHoursApi.getAll(),
-        projectsApi.getAll(),
-        workHoursApi.getSummary(),
-      ]);
-      setWorkHours(workHoursRes.data);
-      setProjects(projectsRes.data);
-      setSummary(summaryRes.data);
-    } catch (error) {
-      console.error('Błąd ładowania danych:', error);
-      toast.error('Nie udało się załadować danych');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [isSpeechRecording, setIsSpeechRecording] = useState(false);
+  const speechRecRef = useRef(null);
 
-  const loadEmployeeSummary = async () => {
-    try {
-      const response = await employeeWorkApi.getSummary({ month: selectedMonth });
-      setEmployeeSummary(response.data.employees || []);
-    } catch (error) {
-      console.error('Błąd ładowania podsumowania pracowników:', error);
-      // Don't show error toast if no data - it's expected
-      setEmployeeSummary([]);
-    }
-  };
+  const [isWhisperRecording, setIsWhisperRecording] = useState(false);
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (!text.trim()) return;
+    setIsBusy(true);
+    setError(null);
     try {
-      const data = {
-        ...formData,
-        hours: parseFloat(formData.hours),
+      const res = await sendWorklogToChat(userId, text.trim());
+      setReply(res.reply || "Zapisałem dzisiejsze prace.");
+      // opcjonalnie: można czyścić tekst po wysłaniu
+      // setText("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  // ---- Web Speech (Mów – przeglądarka) ----
+
+  function initSpeechRecognition() {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setError("Przeglądarka nie obsługuje rozpoznawania mowy (Web Speech).");
+      return null;
+    }
+    const rec = new SpeechRecognition();
+    rec.lang = "pl-PL";
+    rec.interimResults = true;
+    rec.continuous = false;
+    return rec;
+  }
+
+  function toggleSpeechRecord() {
+    if (isSpeechRecording) {
+      speechRecRef.current?.stop();
+      setIsSpeechRecording(false);
+      return;
+    }
+    const rec = initSpeechRecognition();
+    if (!rec) return;
+    speechRecRef.current = rec;
+    let finalText = "";
+
+    rec.onresult = (event) => {
+      let tmp = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const res = event.results[i];
+        if (res.isFinal) finalText += res[0].transcript;
+        else tmp += res[0].transcript;
+      }
+      const t = finalText || tmp;
+      setText((prev) => (prev ? `${prev} ${t}` : t));
+    };
+
+    rec.onerror = (e) => {
+      setError(`Błąd mowy (Web Speech): ${e.error}`);
+      setIsSpeechRecording(false);
+    };
+
+    rec.onend = () => setIsSpeechRecording(false);
+
+    rec.start();
+    setIsSpeechRecording(true);
+  }
+
+  // ---- Whisper (MediaRecorder → /api/voice/transcribe) ----
+
+  function checkMediaRecorderSupport() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setError("Przeglądarka nie obsługuje nagrywania mikrofonu (MediaRecorder).");
+      return false;
+    }
+    if (typeof MediaRecorder === "undefined") {
+      setError("Brak wsparcia MediaRecorder w tej przeglądarce.");
+      return false;
+    }
+    return true;
+  }
+
+  async function startWhisperRecording() {
+    if (!checkMediaRecorderSupport()) return;
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      mediaRecorderRef.current = mr;
+
+      mr.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
       };
-      
-      if (editingEntry) {
-        await workHoursApi.update(editingEntry.id, data);
-        toast.success('Wpis zaktualizowany pomyślnie');
-      } else {
-        await workHoursApi.create(data);
-        toast.success('Godziny dodane pomyślnie');
-      }
-      setDialogOpen(false);
-      resetForm();
-      loadData();
-    } catch (error) {
-      console.error('Błąd zapisywania godzin:', error);
-      toast.error('Nie udało się zapisać godzin');
+
+      mr.onerror = (e) => {
+        setError(`Błąd MediaRecorder: ${e.error || e.name}`);
+        setIsWhisperRecording(false);
+      };
+
+      mr.onstop = async () => {
+        try {
+          const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+          const formData = new FormData();
+          formData.append("file", blob, "worklog.webm");
+          formData.append("user_id", userId);
+          formData.append("source", "workhours");
+
+          const res = await fetch(`${backendUrl}/api/voice/transcribe`, {
+            method: "POST",
+            body: formData,
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json(); // zakładamy { text: "..." }
+          const t = data.text || "";
+          if (t) {
+            setText((prev) => (prev ? `${prev} ${t}` : t));
+          }
+        } catch (err) {
+          setError(`Błąd transkrypcji (Whisper): ${err.message}`);
+        } finally {
+          setIsWhisperRecording(false);
+          stream.getTracks().forEach((track) => track.stop());
+        }
+      };
+
+      mr.start();
+      setIsWhisperRecording(true);
+    } catch (err) {
+      setError(`Błąd dostępu do mikrofonu: ${err.message}`);
+      setIsWhisperRecording(false);
     }
-  };
+  }
 
-  const handleEdit = (entry) => {
-    setEditingEntry(entry);
-    setFormData({
-      project_id: entry.project_id,
-      date: entry.date,
-      hours: entry.hours.toString(),
-      notes: entry.notes || '',
-    });
-    setDialogOpen(true);
-  };
-
-  const handleDelete = async (id) => {
-    setEntryToDelete(id);
-    setDeleteDialogOpen(true);
-  };
-
-  const confirmDelete = async () => {
-    if (entryToDelete) {
-      try {
-        await workHoursApi.delete(entryToDelete);
-        toast.success('Wpis usunięty pomyślnie');
-        loadData();
-      } catch (error) {
-        console.error('Błąd usuwania wpisu:', error);
-        toast.error('Nie udało się usunąć wpisu');
-      } finally {
-        setDeleteDialogOpen(false);
-        setEntryToDelete(null);
-      }
+  function stopWhisperRecording() {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
     }
-  };
+  }
 
-  const resetForm = () => {
-    setFormData({
-      project_id: '',
-      date: new Date().toISOString().split('T')[0],
-      hours: '',
-      notes: '',
-    });
-    setEditingEntry(null);
-  };
-
-  const handleDialogChange = (open) => {
-    setDialogOpen(open);
-    if (!open) {
-      resetForm();
+  function toggleWhisperRecord() {
+    if (isWhisperRecording) {
+      stopWhisperRecording();
+    } else {
+      startWhisperRecording();
     }
-  };
-
-  // Sort by date (newest first)
-  const sortedWorkHours = [...workHours].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-  if (loading) {
-    return <div className="text-center py-12">Ładowanie...</div>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-3xl font-bold text-foreground">Godziny pracy</h2>
-          <p className="text-muted-foreground mt-1">Rejestruj przepracowane godziny</p>
+    <div className="page page--workhours">
+      <h1>Godziny pracy – dzisiejsze prace</h1>
+      {error && <div className="page__error">{error}</div>}
+
+      <form className="workhours-form" onSubmit={handleSubmit}>
+        <textarea
+          rows={5}
+          placeholder={
+            "Opisz dzisiejsze prace, np.\n" +
+            "u klienta z ulicy Słonecznej wymiana rozdzielni, 6 godzin, Gdańsk; " +
+            "u pani Kowalskiej wymiana gniazdek, 3 godziny, Gdynia."
+          }
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          disabled={isBusy}
+        />
+        <div className="workhours-form__actions">
+          <button type="submit" disabled={isBusy || !text.trim()}>
+            Zapisz dzisiejsze prace
+          </button>
+          <button type="button" onClick={toggleSpeechRecord} disabled={isBusy}>
+            {isSpeechRecording ? "Stop (przeglądarka)" : "Mów (przeglądarka)"}
+          </button>
+          <button type="button" onClick={toggleWhisperRecord} disabled={isBusy}>
+            {isWhisperRecording ? "Stop (Whisper)" : "Nagraj (Whisper)"}
+          </button>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
-          <DialogTrigger asChild>
-            <Button className="bg-yellow-500 hover:bg-yellow-600" data-testid="add-workhour-btn">
-              <Plus className="h-4 w-4 mr-2" />
-              Dodaj godziny
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <DialogTitle>{editingEntry ? 'Edytuj wpis' : 'Dodaj godziny pracy'}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="project_id">Zlecenie *</Label>
-                  <Select
-                    value={formData.project_id}
-                    onValueChange={(value) => setFormData({ ...formData, project_id: value })}
-                    required
-                  >
-                    <SelectTrigger data-testid="workhour-project-select">
-                      <SelectValue placeholder="Wybierz zlecenie" />
-                    </SelectTrigger>
-                    <SelectContent position="popper" sideOffset={5}>
-                      {projects && projects.length > 0 ? (
-                        projects.map((project) => (
-                          <SelectItem key={project.id} value={project.id}>
-                            {project.title} ({project.client?.name})
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="px-2 py-1 text-sm text-gray-500">Brak zleceń</div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="date">Data *</Label>
-                  <Input
-                    id="date"
-                    type="date"
-                    value={formData.date}
-                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    required
-                    data-testid="workhour-date-input"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="hours">Liczba godzin *</Label>
-                  <Input
-                    id="hours"
-                    type="number"
-                    step="0.25"
-                    min="0"
-                    value={formData.hours}
-                    onChange={(e) => setFormData({ ...formData, hours: e.target.value })}
-                    placeholder="np. 8 lub 4.5"
-                    required
-                    data-testid="workhour-hours-input"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="notes">Notatki</Label>
-                  <Textarea
-                    id="notes"
-                    value={formData.notes}
-                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    rows={3}
-                    placeholder="Opis wykonanych prac..."
-                    data-testid="workhour-notes-input"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <Button type="button" variant="outline" onClick={() => handleDialogChange(false)}>
-                  Anuluj
-                </Button>
-                <Button type="submit" className="bg-yellow-500 hover:bg-yellow-600" data-testid="workhour-submit-btn">
-                  {editingEntry ? 'Zapisz' : 'Dodaj'}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
+      </form>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center text-foreground">
-              <ClockIcon className="h-5 w-5 mr-2 text-primary" />
-              Łączna liczba godzin
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-4xl font-bold text-foreground">{summary.total_hours}</p>
-            <p className="text-sm text-muted-foreground mt-1">wszystkie wpisy</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center text-foreground">
-              <ClockIcon className="h-5 w-5 mr-2 text-primary" />
-              Liczba wpisów
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-4xl font-bold text-foreground">{summary.total_entries}</p>
-            <p className="text-sm text-muted-foreground mt-1">zarejestrowanych</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Employee Summary Section */}
-      <Card className="mt-6">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center">
-                <Users className="h-5 w-5 mr-2 text-green-600" />
-                Godziny pracy pracowników
-              </CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">Podsumowanie godzin i zarobków za miesiąc</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Label htmlFor="month-select" className="text-sm text-muted-foreground">Miesiąc:</Label>
-              <Input
-                id="month-select"
-                type="month"
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="w-40"
-              />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {employeeSummary.length === 0 ? (
-            <p className="text-muted-foreground text-center py-4">
-              Brak danych dla wybranego miesiąca
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-muted">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      Imię i nazwisko
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      Suma godzin
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      Zarobek
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {employeeSummary.map((employee) => (
-                    <tr key={employee.employee_id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
-                        {employee.employee_name}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-foreground/80">
-                        {employee.total_hours}h
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold text-green-500">
-                        {employee.total_earnings.toFixed(2)} zł
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Work Hours Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Historia godzin pracy</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {sortedWorkHours.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              Brak wpisów. Dodaj swoje pierwsze godziny pracy!
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Zlecenie</TableHead>
-                    <TableHead>Klient</TableHead>
-                    <TableHead className="text-center">Godziny</TableHead>
-                    <TableHead>Notatki</TableHead>
-                    <TableHead className="text-right">Akcje</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sortedWorkHours.map((entry) => (
-                    <TableRow key={entry.id}>
-                      <TableCell className="font-medium">
-                        {new Date(entry.date).toLocaleDateString('pl-PL', {
-                          weekday: 'short',
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </TableCell>
-                      <TableCell>{entry.project?.title || 'Brak'}</TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {entry.project?.client?.name || 'Brak'}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 font-medium">
-                          {entry.hours}h
-                        </span>
-                      </TableCell>
-                      <TableCell className="max-w-xs truncate text-muted-foreground">
-                        {entry.notes || '-'}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleEdit(entry)}
-                          data-testid={`edit-workhour-${entry.id}`}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDelete(entry.id)}
-                          data-testid={`delete-workhour-${entry.id}`}
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Potwierdź usunięcie</DialogTitle>
-          </DialogHeader>
-          <p className="text-gray-600">Czy na pewno chcesz usunąć ten wpis godzin pracy? Ta operacja jest nieodwracalna.</p>
-          <div className="flex justify-end gap-2 mt-4">
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialogOpen(false)}
-            >
-              Anuluj
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-            >
-              Usuń
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <section className="workhours-reply">
+        <h2>Odpowiedź asystenta</h2>
+        <div className="workhours-reply__box">
+          {isBusy ? "Zapisywanie dzisiejszych prac..." : reply || "Brak komunikatu."}
+        </div>
+      </section>
     </div>
   );
-};
-
-export default WorkHours;
+}
