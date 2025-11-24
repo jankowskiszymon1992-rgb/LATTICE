@@ -1,0 +1,17 @@
+agents:
+  - name: "kosztorys_elektryk"
+    description: "Liczenie robocizny i prostych materiałów na bazie cennika użytkownika"
+    tags: ["kosztorys", "elektryka", "wycena"]
+    model: "gpt-4o-mini"
+  - name: "podatki_zus"
+    description: "Podstawowe informacje o formach zatrudnienia i kosztach pracownika (bez doradztwa prawnego/podatkowego)"
+    tags: ["podatki", "zus", "zatrudnienie"]
+    model: "gpt-4o-mini"
+  - name: "analiza_dokumentow"
+    description: "Analiza umów i dokumentów, streszczenie i lista ryzyk"
+    tags: ["dokument", "pdf", "umowa", "analiza"]
+    model: "gpt-4o"
+  - name: "planista_zlecenia"
+    description: "Szacowanie czasu robót i prosty harmonogram"
+    tags: ["planowanie", "harmonogram", "czas_pracy"]
+    model: "gpt-4o-mini"
