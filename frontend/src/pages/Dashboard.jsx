@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Briefcase, CheckCircle, Clock, Cloud, Droplets, Wind } from 'lucide-react';
 import { projectsApi } from '../api/api';
 import axios from 'axios';
+import { VoiceChatPanel } from "../components/VoiceChatPanel";
+import JobAds from "./JobAds";
 
 const API = process.env.REACT_APP_BACKEND_URL || '';
 
