@@ -1,29 +1,297 @@
+from __future__ import annotations
+
+import os
+import re
+import json
+from datetime import datetime, date
+from enum import Enum
+from typing import List, Optional
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from typing import List, Optional, Dict, Any
-from ..ai.core.orchestrator import orch_singleton
+from motor.motor_asyncio import AsyncIOMotorClient
+from openai import OpenAI
 
-router = APIRouter(prefix="/api", tags=["chat"])
+
+# ----- Mongo -----
+
+MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
+MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "elektron")
+
+
+_client: AsyncIOMotorClient | None = None
+
+
+def get_db():
+    global _client
+    if _client is None:
+        _client = AsyncIOMotorClient(MONGO_URL)
+    return _client[MONGO_DB_NAME]
+
+
+# ----- OpenAI -----
+
+_openai_client: OpenAI | None = None
+
+
+def get_openai_client() -> OpenAI:
+    global _openai_client
+    if _openai_client is None:
+        _openai_client = OpenAI()
+    return _openai_client
+
+
+# ----- Schemy request/response -----
 
 class Attachment(BaseModel):
     filename: str
     content_type: str
-    url: Optional[str] = None
-    base64: Optional[str] = None
+    url: str
+
 
 class ChatRequest(BaseModel):
-    user_id: str = Field(..., min_length=1)
-    message: str = Field(..., min_length=1, max_length=5000)
-    attachments: Optional[List[Attachment]] = None
+    user_id: str
+    message: str
+    attachments: List[Attachment] = Field(default_factory=list)
+
+
+class JobAdType(str, Enum):
+    EMPLOYEE = "employee"
+    SUBCONTRACTOR = "subcontractor"
+
+
+class JobAd(BaseModel):
+    type: JobAdType
+    role: str
+    location: Optional[str] = None
+    employment_type: Optional[str] = None
+    title: str
+    body: str
+    posting_tips: List[str] = Field(default_factory=list)
+
+
+class AssetLogKind(str, Enum):
+    REPAIR = "repair"
+    COST = "cost"
+    INCOME = "income"
+
+
+class AssetLogInput(BaseModel):
+    date: date
+    asset_name: str
+    kind: AssetLogKind
+    description: str
+    amount: float
+
 
 class ChatResponse(BaseModel):
     reply: str
-    structured_cost: Optional[Dict[str, Any]] = None
+    job_ad: Optional[JobAd] = None
+    asset_log_input: Optional[AssetLogInput] = None
+
+
+router = APIRouter(prefix="/api", tags=["chat"])
+
+
+# ----- Prosta decyzja: tryb ogłoszenia vs sprzęt vs zwykła odpowiedź -----
+
+def decide_mode(message: str) -> str:
+    text = message.lower()
+    if any(x in text for x in ["ogłoszenie", "ogloszenie", "pracownika", "podwykonawc", "rekrutacja", "szukam ekipy"]):
+        return "job_ad"
+    if any(
+        x in text
+        for x in [
+            "minikoparka",
+            "podnośnik",
+            "podnosnik",
+            "bus",
+            "paliwo",
+            "naprawa",
+            "serwis",
+            "zarobił",
+            "zarobila",
+            "zarobek",
+        ]
+    ):
+        return "asset_log"
+    return "generic"
+
+
+# ----- Prompt do ogłoszenia -----
+
+JOB_AD_SYSTEM_PROMPT = """
+Jesteś asystentem elektryka w Polsce. Masz przygotować ogłoszenie o pracownika lub podwykonawcę.
+
+ZWRÓĆ WYŁĄCZNIE JSON w formacie:
+
+{
+  "type": "employee" | "subcontractor",
+  "role": "...",
+  "location": "...",
+  "employment_type": "...",
+  "title": "...",
+  "body": "...",
+  "posting_tips": ["...", "..."]
+}
+
+- Jeśli użytkownik mówi o pracowniku (pracownik, pomocnik, elektryk) użyj "employee".
+- Jeśli mówi o podwykonawcach, ekipach, firmach użyj "subcontractor".
+- body: pełna treść ogłoszenia po polsku, bez HTML.
+- Nie wymyślaj stawek, jeśli użytkownik ich nie poda.
+"""
+
+# ----- Prompt do logu sprzętu -----
+
+ASSET_LOG_SYSTEM_PROMPT = """
+Jesteś asystentem elektryka od logów sprzętu (minikoparka, podnośnik, busy).
+
+ZWRÓĆ WYŁĄCZNIE JSON w formacie:
+
+{
+  "date": "RRRR-MM-DD",
+  "asset_name": "...",
+  "kind": "repair" | "cost" | "income",
+  "description": "...",
+  "amount": liczba
+}
+
+Zasady:
+- Jeśli użytkownik mówi "dzisiaj", użyj dzisiejszej daty.
+- Naprawy -> kind="repair".
+- Koszty (paliwo, autostrada, parking) -> kind="cost".
+- Zarobki -> kind="income".
+- asset_name np. "Minikoparka", "Podnośnik", "Bus 1".
+- amount bez "zł".
+"""
+
+
+async def generate_job_ad(message: str) -> JobAd:
+    client = get_openai_client()
+    resp = client.responses.create(
+        model="gpt-4o-mini",
+        input=[
+            {"role": "system", "content": JOB_AD_SYSTEM_PROMPT},
+            {"role": "user", "content": message},
+        ],
+        max_output_tokens=900,
+    )
+    text = resp.output[0].content[0].text.strip()
+    try:
+        return JobAd.model_validate_json(text)
+    except Exception:
+        # fallback – prosty "employee" z body = tekst
+        return JobAd(
+            type=JobAdType.EMPLOYEE,
+            role="Elektryk",
+            location=None,
+            employment_type=None,
+            title="Ogłoszenie",
+            body=text,
+            posting_tips=[],
+        )
+
+
+async def generate_asset_log(message: str) -> AssetLogInput:
+    client = get_openai_client()
+    resp = client.responses.create(
+        model="gpt-4o-mini",
+        input=[
+            {"role": "system", "content": ASSET_LOG_SYSTEM_PROMPT},
+            {"role": "user", "content": message},
+        ],
+        max_output_tokens=400,
+    )
+    text = resp.output[0].content[0].text.strip()
+    try:
+        return AssetLogInput.model_validate_json(text)
+    except Exception:
+        # fallback – wrzuć jako koszt "0 zł"
+        return AssetLogInput(
+            date=date.today(),
+            asset_name="Sprzęt",
+            kind=AssetLogKind.COST,
+            description=message,
+            amount=0.0,
+        )
+
+
+async def save_asset_log(user_id: str, log: AssetLogInput) -> str:
+    db = get_db()
+    assets = db["assets"]
+    asset_logs = db["asset_logs"]
+
+    # dopasowanie nazwy sprzętu case-insensitive
+    pattern = re.compile(f"^{re.escape(log.asset_name)}$", re.IGNORECASE)
+    asset = await assets.find_one({"user_id": user_id, "name": pattern})
+
+    if not asset:
+        return (
+            f"Nie znalazłem sprzętu o nazwie '{log.asset_name}'. "
+            "Dodaj go w zakładce Sprzęt (ta sama nazwa), wtedy log będzie zapisywany automatycznie."
+        )
+
+    await asset_logs.insert_one(
+        {
+            "user_id": user_id,
+            "asset_id": asset["_id"],
+            "date": log.date.isoformat(),
+            "kind": log.kind.value,
+            "description": log.description,
+            "amount": float(log.amount),
+            "created_at": datetime.utcnow().isoformat(),
+        }
+    )
+    return f"Log sprzętu '{asset['name']}' zapisany ({log.kind.value} {log.amount:.2f} PLN)."
+
+
+async def generate_generic_reply(message: str) -> str:
+    client = get_openai_client()
+    resp = client.responses.create(
+        model="gpt-4o-mini",
+        input=[
+            {
+                "role": "system",
+                "content": (
+                    "Jesteś asystentem elektryka. Odpowiadasz krótko po polsku, konkretnie, prosto. "
+                    "Możesz pomagać z kosztorysami, prostym planowaniem prac, ale nie udzielasz indywidualnych porad podatkowych."
+                ),
+            },
+            {"role": "user", "content": message},
+        ],
+        max_output_tokens=900,
+    )
+    return resp.output[0].content[0].text.strip()
+
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat_endpoint(payload: ChatRequest):
-    try:
-        res = orch_singleton.handle(payload.user_id, payload.message, [a.dict() for a in (payload.attachments or [])])
-        return res
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"AI error: {str(e)}")
+async def chat_endpoint(request: ChatRequest) -> ChatResponse:
+    mode = decide_mode(request.message)
+
+    if mode == "job_ad":
+        job_ad = await generate_job_ad(request.message)
+        reply_lines = [
+            f"Tytuł: {job_ad.title}",
+            "",
+            job_ad.body,
+        ]
+        if job_ad.posting_tips:
+            reply_lines.append("")
+            reply_lines.append("Gdzie warto dodać ogłoszenie:")
+            for tip in job_ad.posting_tips:
+                reply_lines.append(f"- {tip}")
+        return ChatResponse(reply="\n".join(reply_lines), job_ad=job_ad)
+
+    if mode == "asset_log":
+        asset_log = await generate_asset_log(request.message)
+        base_reply = (
+            f"Zapis logu sprzętu (log AI): {asset_log.asset_name}, "
+            f"{asset_log.kind.value} {asset_log.amount:.2f} PLN – {asset_log.description}."
+        )
+        info = await save_asset_log(request.user_id, asset_log)
+        reply = f"{base_reply}\n\n[{info}]"
+        return ChatResponse(reply=reply, asset_log_input=asset_log)
+
+    # generic
+    reply = await generate_generic_reply(request.message)
+    return ChatResponse(reply=reply)
