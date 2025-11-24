@@ -1,5 +1,12 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException
 from pydantic import BaseModel
+
+from backend.api.chat_controller import router as chat_router
+from backend.api.job_ads_controller import router as job_ads_router
+from backend.api.notes_controller import router as notes_router
+from backend.api.voice_controller import router as voice_router
+
+app = FastAPI()
 
 router = APIRouter(prefix="/api/customers", tags=["customers"])
 
