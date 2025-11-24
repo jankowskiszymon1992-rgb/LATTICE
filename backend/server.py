@@ -40,6 +40,13 @@ def add_customer(customer: Customer):
 @router.delete("/{customer_id}")
 def delete_customer(customer_id: int):
     global CUSTOMERS
+
+# Include new routers
+app.include_router(chat_router)
+app.include_router(job_ads_router)
+app.include_router(notes_router)
+app.include_router(voice_router)
+
     before = len(CUSTOMERS)
     CUSTOMERS = [c for c in CUSTOMERS if c["id"] != customer_id]
 
