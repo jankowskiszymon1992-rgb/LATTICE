@@ -46,6 +46,8 @@ app.include_router(chat_router)
 app.include_router(job_ads_router)
 app.include_router(notes_router)
 app.include_router(voice_router)
+# keep legacy customers router as well
+app.include_router(router)
 
     before = len(CUSTOMERS)
     CUSTOMERS = [c for c in CUSTOMERS if c["id"] != customer_id]
