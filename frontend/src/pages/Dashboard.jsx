@@ -250,6 +250,22 @@ const Dashboard = () => {
               <p className="text-xs mt-2">Dodaj klucz API OpenWeather do backend/.env</p>
             </div>
           )}
+
+      {/* AI Voice Assistant + Job Ads */}
+      <div className="grid grid-cols-1 gap-6">
+        <div className="card-premium p-6">
+          <h3 className="text-xl font-semibold text-foreground mb-2">Asystent głosowy</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Powiedz lub napisz: „Zrób ogłoszenie o pracownika…” albo „Zapisz, że minikoparka dziś zarobiła…”.
+          </p>
+          <VoiceChatPanel userId="demo-user-001" onJobAd={() => {}} />
+        </div>
+        <div className="card-premium p-6">
+          <h3 className="text-xl font-semibold text-foreground mb-2">Ogłoszenia</h3>
+          <JobAds />
+        </div>
+      </div>
+
         </CardContent>
       </Card>
     </div>
